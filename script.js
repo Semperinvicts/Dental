@@ -1,7 +1,5 @@
 (function () {
   "use strict";
-
-
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -23,10 +21,12 @@
   var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
 
   
+  /* Read live, so changing the system setting takes effect without a reload */
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, "0"); }
 
+  /* ---------- Dates in Manila time ---------- */
   function manilaNow() {
     var parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
     var o = {};
@@ -198,12 +198,14 @@
     });
   }
 
+  /* Tabs are built once and updated in place. Rebuilding them reset the horizontal scroll on phones. */
   function paintTabs() {
     Array.prototype.forEach.call(tabsEl.children, function (b, i) {
       b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
       b.tabIndex = i === activeSvc ? 0 : -1;
     });
   }
+  /* On phones the tabs scroll sideways: keep the chosen one in view and fade the edge that hides more */
   function updateTabFade() {
     var max = tabsEl.scrollWidth - tabsEl.clientWidth;
     var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
@@ -329,7 +331,7 @@
       btn.textContent = "Request appointment";
       showDone(payload, sent);
     }
-    /* No Supabase config yet: show the confirmation card as a preview and send nothing */
+
     if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
     window.ClinicAPI.submitBooking(payload)
       .then(function () { finish(true); })
@@ -363,11 +365,10 @@
     nameEl.focus();
   });
 
-  /* ---------- Open or closed, in Manila time ---------- */
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[600, 720]]; 
-    return [[600, 870]];                  
+    if (dow === 6) return [[600, 720]];    
+    return [[600, 870]];                   
   }
   function statusText() {
     var n = manilaNow();
@@ -441,7 +442,7 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
     });
 
-
+    /* Swipe on touch screens */
     stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
     stage.addEventListener("pointerup", function (e) {
       if (startX === null) return;
@@ -480,6 +481,30 @@
     }, { threshold: 0.05 }).observe(book);
   })();
 
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll(".theme-toggle");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    function saved() { try { var t = localStorage.getItem("theme"); return t === "dark" || t === "light" ? t : null; } catch (e) { return null; } }
+    function apply(theme) {
+      root.setAttribute("data-theme", theme);
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#141020" : "#FFFFFF");
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-checked", theme === "dark" ? "true" : "false"); });
+    }
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        apply(next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
+    });
+    if (mq) {
+      var onSystem = function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); };
+      if (mq.addEventListener) mq.addEventListener("change", onSystem); else if (mq.addListener) mq.addListener(onSystem);
+    }
+    apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  })();
   renderDays();
   renderTimes(true, true);
   updatePickBtn();
