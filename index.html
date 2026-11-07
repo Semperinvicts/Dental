@@ -7,9 +7,9 @@
   <meta name="description" content="Independent dental clinic. Choose a time and request an appointment online.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" type="image/x-icon" href="images/clinic-logo.png">
+  <link rel="icon" type="image/png" href="images/clinic-logo.png">
 </head>
 <body>
 <header class="nav">
@@ -30,7 +30,7 @@
     <div class="wrap hero-grid">
       <div>
         <h1>
-          <span class="line"><span style="--n:0">Welcome to St. Isidore Dental Clinic!</span></span></span>
+          <span class="line"><span style="--n:0">Welcome to St. Isidore Dental Clinic!</span></span>
         </h1>
         <p class="lead">...where you can discover the confidence of a healthy, radiant smile.</p>
         <div class="actions">
@@ -41,11 +41,10 @@
 
       <aside class="panel" aria-labelledby="pick-h">
         <h2 id="pick-h">Set an appointment</h2>
-        <p class="sub">We're open Monday to Saturaday</p>
+        <p class="sub">We're open Monday to Saturday</p>
         <div class="days" id="days" role="group" aria-label="Day"></div>
         <div class="times enter" id="times" role="group" aria-label="Time"></div>
         <button class="btn" id="pickBook" type="button" disabled>Choose a time</button>
-        <!-- <p class="note">The dentist reviews every request before it is confirmed.</p> -->
       </aside>
     </div>
   </section>
@@ -66,7 +65,6 @@
       <h2 id="clinic-h">Inside the clinic</h2>
       <p class="intro">Take a peek at the clinic before you visit.</p>
 
-      <!-- Photos go in an images/ folder next to this file. Until a file exists, its slide shows a labelled placeholder. -->
       <div class="show reveal" id="show" role="region" aria-roledescription="carousel" aria-label="Photos of the clinic">
         <button class="arrow prev" id="showPrev" type="button" aria-label="Previous photo"></button>
 
@@ -127,7 +125,7 @@
         <p class="about">Dr. Nick runs the clinic and sees every patient himself, so you meet the same dentist at each visit.</p>
         <dl class="creds">
           <div><dt>Doctor of Dental Medicine</dt><dd>Centro Escolar University 1996</dd></div>
-          <div><dt>Specialization:</dt><dd>Orthodotics</dd><dd>Oral Surgery</dd><dd>Implantology</dd><dd>Cosmetic Dentistry.</dd></div>
+          <div><dt>Specialization:</dt><dd>Orthodontics</dd><dd>Oral Surgery</dd><dd>Implantology</dd><dd>Cosmetic Dentistry.</dd></div>
           <div><dt>Member, Philippine Dental Association</dt><dd>2026 (Place Holder)</dd></div>
           <div><dt>Member, Philippine Academy of Implant Dentistry</dt><dd>2026 (Place Holder)</dd></div>
           <div><dt>Member, Filipino-Chinese Dental Federation, Inc.</dt><dd>2026 (Place Holder)</dd></div>
@@ -245,7 +243,12 @@
     <p>Appointment details are handled under the Data Privacy Act of 2012.</p>
   </div>
 </footer>
+<div class="bar" id="bar" role="region" aria-label="Quick actions">
+  <a class="btn call" href="tel:+639285069896">Call us</a>
+  <a class="btn" href="#book">Book a visit</a>
+</div>
 
+<script src="booking-api.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

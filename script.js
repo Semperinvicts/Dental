@@ -1,9 +1,6 @@
 (function () {
   "use strict";
 
-  /* Set to the booking endpoint (for example "/api/book") once the Supabase backend exists.
-     Expected JSON body: full_name, phone_e164, email, reason, notes, requested_start, consent_given. */
-  var BOOKING_ENDPOINT = "";
 
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -26,12 +23,10 @@
   var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
 
   
-  /* Read live, so changing the system setting takes effect without a reload */
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, "0"); }
 
-  /* ---------- Dates in Manila time ---------- */
   function manilaNow() {
     var parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
     var o = {};
@@ -203,11 +198,34 @@
     });
   }
 
+  function paintTabs() {
+    Array.prototype.forEach.call(tabsEl.children, function (b, i) {
+      b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
+      b.tabIndex = i === activeSvc ? 0 : -1;
+    });
+  }
+  function updateTabFade() {
+    var max = tabsEl.scrollWidth - tabsEl.clientWidth;
+    var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
+    if (on && tabsEl.scrollLeft > 2) tabsEl.setAttribute("data-more-start", ""); else tabsEl.removeAttribute("data-more-start");
+    if (on && tabsEl.scrollLeft < max - 2) tabsEl.setAttribute("data-more-end", ""); else tabsEl.removeAttribute("data-more-end");
+  }
+  function keepTabInView(i) {
+    var b = tabsEl.children[i];
+    if (!b || getComputedStyle(tabsEl).flexDirection !== "row") return;
+    var target = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2;
+    if (tabsEl.scrollTo) tabsEl.scrollTo({ left: Math.max(0, target), behavior: reduceQuery.matches ? "auto" : "smooth" });
+    else tabsEl.scrollLeft = Math.max(0, target);
+  }
+  tabsEl.addEventListener("scroll", updateTabFade, { passive: true });
+  window.addEventListener("resize", updateTabFade);
+
   function selectSvc(i, focus) {
     activeSvc = i;
-    renderTabs();
+    paintTabs();
     renderDetail();
-    if (focus) $("tab-" + i).focus();
+    if (focus) $("tab-" + i).focus({ preventScroll: true });
+    keepTabInView(i);
   }
 
   /* ---------- Booking form ---------- */
@@ -254,6 +272,17 @@
     if (/^9\d{9}$/.test(d)) return "+63" + d;
     return null;
   }
+  function collectBooking() {
+    return {
+      full_name: nameEl.value.trim(),
+      phone_e164: normalizePhone(phoneEl.value),
+      email: emailEl.value.trim() || null,
+      reason: reasonEl.value,
+      notes: notesEl.value.trim() || null,
+      requested_start: dateEl.value + "T" + timeEl.value + ":00+08:00",
+      consent_given: consentEl.checked
+    };
+  }
   function validate() {
     var errs = {};
     if (nameEl.value.trim().length < 2) errs.name = "Enter your full name.";
@@ -290,15 +319,7 @@
     });
     if (firstBad) { $(firstBad).focus(); return; }
 
-    var payload = {
-      full_name: nameEl.value.trim(),
-      phone_e164: normalizePhone(phoneEl.value),
-      email: emailEl.value.trim() || null,
-      reason: reasonEl.value,
-      notes: notesEl.value.trim() || null,
-      requested_start: dateEl.value + "T" + timeEl.value + ":00+08:00",
-      consent_given: true
-    };
+    var payload = collectBooking();
     var btn = $("submit");
     btn.disabled = true;
     btn.textContent = "Sending request";
@@ -308,13 +329,14 @@
       btn.textContent = "Request appointment";
       showDone(payload, sent);
     }
-    if (!BOOKING_ENDPOINT) { finish(false); return; }
-    fetch(BOOKING_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
-      .then(function (r) { if (!r.ok) throw new Error("bad status"); finish(true); })
-      .catch(function () {
+    /* No Supabase config yet: show the confirmation card as a preview and send nothing */
+    if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
+    window.ClinicAPI.submitBooking(payload)
+      .then(function () { finish(true); })
+      .catch(function (err) {
         btn.disabled = false;
         btn.textContent = "Request appointment";
-        $("form-err").textContent = "We could not send your request. Check your connection and try again.";
+        $("form-err").textContent = (err && err.userMessage) || "We could not send your request. Check your connection and try again.";
       });
   });
 
@@ -344,8 +366,8 @@
   /* ---------- Open or closed, in Manila time ---------- */
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[540, 780]];
-    return [[540, 720], [810, 1080]];
+    if (dow === 6) return [[600, 720]]; 
+    return [[600, 870]];                  
   }
   function statusText() {
     var n = manilaNow();
@@ -393,7 +415,6 @@
       dotsEl.appendChild(b);
     });
 
-    /* dir is "next" or "prev" for moves the visitor made. The first call passes none, so nothing animates on load. */
     function go(i, announce, dir) {
       var previous = current;
       current = (i + slides.length) % slides.length;
@@ -420,7 +441,7 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
     });
 
-    /* Swipe on touch screens */
+
     stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
     stage.addEventListener("pointerup", function (e) {
       if (startX === null) return;
@@ -433,9 +454,6 @@
     go(0, false);
   })();
 
-  /* ---------- Scroll reveals ----------
-     Four large blocks ease into place the first time they come into view.
-     They start partly visible (see .reveal in the CSS), so nothing is ever hidden outright. */
   (function () {
     var blocks = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -453,11 +471,21 @@
     Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
   })();
 
-  /* ---------- Init ---------- */
+
+  (function () {
+    var bar = $("bar"), book = $("book");
+    if (!bar || !book || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { bar.classList.toggle("is-away", entry.isIntersecting); });
+    }, { threshold: 0.05 }).observe(book);
+  })();
+
   renderDays();
   renderTimes(true, true);
   updatePickBtn();
   renderTabs();
   renderDetail();
+  updateTabFade();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabFade);
   $("status").textContent = statusText();
 })();
