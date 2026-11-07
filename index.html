@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>St. Isidore Dental Clinic</title>
+  <meta name="description" content="Independent dental clinic. Choose a time and request an appointment online.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Gloock&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" type="image/x-icon" href="images/clinic-logo.png">
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="St Isidore Dental Clinic, home"><span class="mark" aria-hidden="true"><img src="images/clinic-logo.png" alt="" width="30" height="30"></span>St. Isidore Dental Clinic</a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#services">Treatments</a>
+      <a href="#clinic">Clinic</a>
+      <a href="#dentist">Dentist</a>
+      <a href="#visit">Hours</a>
+      <a class="btn" href="#book">Book a visit</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <h1>
+          <span class="line"><span style="--n:0">Welcome to St. Isidore Dental Clinic!</span></span></span>
+        </h1>
+        <p class="lead">...where you can discover the confidence of a healthy, radiant smile.</p>
+        <div class="actions">
+          <a class="btn" href="#book">Book a visit</a>
+          <a class="link" href="#services">See treatments</a>
+        </div>
+      </div>
+
+      <aside class="panel" aria-labelledby="pick-h">
+        <h2 id="pick-h">Set an appointment</h2>
+        <p class="sub">We're open Monday to Saturaday</p>
+        <div class="days" id="days" role="group" aria-label="Day"></div>
+        <div class="times enter" id="times" role="group" aria-label="Time"></div>
+        <button class="btn" id="pickBook" type="button" disabled>Choose a time</button>
+        <!-- <p class="note">The dentist reviews every request before it is confirmed.</p> -->
+      </aside>
+    </div>
+  </section>
+
+  <section class="block" id="services" aria-labelledby="svc-h">
+    <div class="wrap">
+      <h2 id="svc-h">What we treat</h2>
+      <p class="intro">Tap a treatment to see what to expect.</p>
+      <div class="svc reveal">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Treatments"></div>
+        <div class="detail fade" id="detail" role="tabpanel" tabindex="0"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block clinic" id="clinic" aria-labelledby="clinic-h">
+    <div class="wrap">
+      <h2 id="clinic-h">Inside the clinic</h2>
+      <p class="intro">Take a peek at the clinic before you visit.</p>
+
+      <!-- Photos go in an images/ folder next to this file. Until a file exists, its slide shows a labelled placeholder. -->
+      <div class="show reveal" id="show" role="region" aria-roledescription="carousel" aria-label="Photos of the clinic">
+        <button class="arrow prev" id="showPrev" type="button" aria-label="Previous photo"></button>
+
+        <div class="stage" id="stage">
+          <article class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
+            <figure class="photo" data-file="images/reception.jpg">
+              <img src="images/reception.jpg" alt="The reception desk and waiting area" width="1200" height="900" loading="lazy">
+            </figure>
+            <div class="copy">
+              <h3>Reception and waiting area</h3>
+              <p>Check in here and tell us if your health or medicines have changed since your last visit.</p>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
+            <figure class="photo" data-file="images/treatment-room.jpg">
+              <img src="images/treatment-room.jpg" alt="The treatment room with the dental chair" width="1200" height="900" loading="lazy">
+            </figure>
+            <div class="copy">
+              <h3>Treatment room</h3>
+              <p>The chair, light and instruments are ready before you sit down, and the dentist explains each step before starting.</p>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
+            <figure class="photo" data-file="images/sterilization.jpg">
+              <img src="images/sterilization.jpg" alt="The instrument sterilization area" width="1200" height="900" loading="lazy">
+            </figure>
+            <div class="copy">
+              <h3>Sterilization area</h3>
+              <p>Instruments are cleaned, packed and sterilized between patients. Single-use items are thrown away after each visit.</p>
+            </div>
+          </article>
+
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
+            <figure class="photo" data-file="images/xray.jpg">
+              <img src="images/xray.jpg" alt="The in-clinic dental X-ray station" width="1200" height="900" loading="lazy">
+            </figure>
+            <div class="copy">
+              <h3>X-ray station</h3>
+              <p>Dental X-rays are taken in the clinic when needed, and the dentist goes through the image with you.</p>
+            </div>
+          </article>
+        </div>
+
+        <button class="arrow next" id="showNext" type="button" aria-label="Next photo"></button>
+        <div class="dots" id="dots" role="group" aria-label="Choose a photo"></div>
+        <p class="sr" id="showLive" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="dentist" aria-labelledby="dent-h">
+    <div class="wrap dentist reveal">
+      <div class="tile" aria-hidden="true"><span>IS</span></div>
+      <div>
+        <h2 id="dent-h">Meet Dr. James "Nick" Rodney Tolentino</h2>
+        <p class="about">Dr. Nick runs the clinic and sees every patient himself, so you meet the same dentist at each visit.</p>
+        <dl class="creds">
+          <div><dt>Doctor of Dental Medicine</dt><dd>Centro Escolar University 1996</dd></div>
+          <div><dt>Specialization:</dt><dd>Orthodotics</dd><dd>Oral Surgery</dd><dd>Implantology</dd><dd>Cosmetic Dentistry.</dd></div>
+          <div><dt>Member, Philippine Dental Association</dt><dd>2026 (Place Holder)</dd></div>
+          <div><dt>Member, Philippine Academy of Implant Dentistry</dt><dd>2026 (Place Holder)</dd></div>
+          <div><dt>Member, Filipino-Chinese Dental Federation, Inc.</dt><dd>2026 (Place Holder)</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="block book" id="book" aria-labelledby="book-h">
+    <div class="wrap book-grid">
+      <div>
+        <h2 id="book-h">Request an appointment</h2>
+        <p class="intro">Tell us what you need and when. The dentist confirms by text or email.</p>
+
+        <form id="form" novalidate>
+          <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" autocomplete="name" aria-describedby="name-err">
+            <p class="err" id="name-err"></p>
+          </div>
+          <div class="field">
+            <label for="phone">Mobile number</label>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="phone-hint phone-err">
+            <!-- <p class="hint" id="phone-hint">We text you the confirmation link.</p> -->
+            <p class="err" id="phone-err"></p>
+          </div>
+          <div class="field">
+            <label for="email">Email, optional</label>
+            <input id="email" name="email" type="email" autocomplete="email" aria-describedby="email-err">
+            <p class="err" id="email-err"></p>
+          </div>
+          <div class="field">
+            <label for="reason">Reason for your visit</label>
+            <select id="reason" name="reason" aria-describedby="reason-err"></select>
+            <p class="err" id="reason-err"></p>
+          </div>
+          <div class="field">
+            <label for="date">Preferred date</label>
+            <input id="date" name="date" type="date" aria-describedby="date-hint date-err">
+            <p class="hint" id="date-hint">Monday to Saturday. Closed on Sundays.</p>
+            <p class="err" id="date-err"></p>
+          </div>
+          <div class="field">
+            <label for="time">Preferred time</label>
+            <select id="time" name="time" aria-describedby="time-err" disabled></select>
+            <p class="err" id="time-err"></p>
+          </div>
+          <div class="field full">
+            <label for="notes">Anything we should know, optional</label>
+            <textarea id="notes" name="notes" aria-describedby="notes-hint"></textarea>
+            <p class="hint" id="notes-hint">For example pain, swelling, allergies or medicines you take.</p>
+          </div>
+          <div class="field full">
+            <div class="consent">
+              <input id="consent" name="consent" type="checkbox" aria-describedby="consent-err">
+              <label for="consent">I agree that the clinic may store my details to manage my appointments and records, under the Data Privacy Act of 2012.</label>
+            </div>
+            <p class="err" id="consent-err"></p>
+          </div>
+          <div class="submit-row">
+            <button class="btn" id="submit" type="submit">Request appointment</button>
+            <p class="form-err" id="form-err" role="alert"></p>
+          </div>
+        </form>
+
+        <div class="done" id="done" hidden>
+          <span class="tick" aria-hidden="true"></span>
+          <h3 id="done-h" tabindex="-1">Request received</h3>
+          <dl id="done-list"></dl>
+          <p class="what">Dr. Tolentino reviews every request. You will get a text with a link to confirm, or a new time if this one is not available.</p>
+          <p class="preview" id="done-preview" hidden>This preview is not connected to the clinic&rsquo;s booking system, so nothing was sent.</p>
+          <button class="btn" id="again" type="button">Make another request</button>
+        </div>
+      </div>
+
+      <div>
+        <h2 style="font-size:1.6rem">What happens next</h2>
+        <ol class="steps">
+          <li><div><strong>Send your request</strong><span>Share the reason for your visit and when you’d like to come in.</span></div></li>
+          <li><div><strong>The dentist reviews it</strong><span>Dr. Tolentino approves it, or suggests another time that works.</span></div></li>
+          <li><div><strong>Confirm from your phone</strong><span>You’ll get a text and an email with a link to confirm or decline your appointment.</span></div></li>
+        </ol>
+        <p class="privacy">Your details are used only to manage your appointments and records.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="visit" aria-labelledby="visit-h">
+    <div class="wrap visit reveal">
+      <div>
+        <h2 id="visit-h">Visit the clinic</h2>
+        <p class="status" id="status" aria-live="polite">See the hours below.</p>
+        <dl class="hours">
+          <div><dt>Monday to Friday</dt><dd>10:00 AM to 2:30 PM</dd></div>
+          <div><dt>Saturday</dt><dd>10:00 AM to 12:00 PM</dd></div>
+          <div><dt>Sunday</dt><dd>Closed</dd></div>
+        </dl>
+      </div>
+      <div class="contact">
+        <h3>Find us</h3>
+        <dl>
+          <div><dt>Address</dt><dd>13 - A Sto. Tomas Street, Brgy. Don Manuel 1113, Quezon City, Philippines</dd></div>
+          <div><dt>Social Media</dt><dd><a href="https://www.facebook.com/profile.php?id=100063905055853"> Facebook</a></dd></div>
+          <div><dt>Email</dt><dd><a href="mailto:nickdmd07@yahoo.com">nickdmd07@yahoo.com</a></dd></div>
+          <div><dt>Phone Number</dt><dd>+63 928 506 9896<br>+63 917 823 8460</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>&copy; 2026 St. Isidore Dental Clinic. Dr. James "Nick" Rodney Tolentino, DMD.</p>
+    <p>Appointment details are handled under the Data Privacy Act of 2012.</p>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
