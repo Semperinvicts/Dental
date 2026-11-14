@@ -1,10 +1,7 @@
-
 :root { color-scheme: light; }
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
-
-
 :root {
   --bg: #FFFFFF;            
   --surface: #fdfae9;       
@@ -137,7 +134,7 @@ section[id] { scroll-margin-top: 76px; }
 .panel h2 { color: var(--fg); font-size: 1.5rem; }
 .panel .sub { margin-top: .25rem; color: var(--muted); font-size: .95rem; }
 .days { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; }
-.day { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .55rem .25rem; border: 2px solid var(--line); border-radius: 12px; background: var(--line); color: var(--fg); }
+.day { display: flex; flex-direction: column; align-items: center; gap: .1rem; padding: .55rem .25rem; border: 2px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); }
 .day:hover { border-color: var(--panel); }
 .day .dn { font-size: .8rem; color: var(--muted); }
 .day .dd { font-family: var(--font-body); font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; font-weight: 700; }
@@ -395,10 +392,17 @@ input, select, textarea { transition: border-color .15s ease; }
 .nav-links a.on:not(.btn) { color: var(--heading); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .bar { display: none; }
 @media (max-width: 759px) {
-  .bar { display: flex; gap: .6rem; position: fixed; inset: auto 0 0 0; z-index: 30; padding: .6rem max(1rem, env(safe-area-inset-right)) calc(.6rem + env(safe-area-inset-bottom, 0px)) max(1rem, env(safe-area-inset-left)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -8px 20px -12px var(--shadow); }
-  .bar .btn { flex: 1 1 0; min-width: 0; padding-inline: .75rem; }
-  .bar .btn.call { background: var(--card); border-color: var(--field-line); color: var(--heading); flex: 0 0 auto; }
-  .bar .theme-toggle { flex: none; }
+  
+  .bar { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) 4.25rem; align-items: center; gap: .5rem; position: fixed; inset: auto 0 0 0; z-index: 30; padding: .55rem max(.75rem, env(safe-area-inset-right)) calc(.55rem + env(safe-area-inset-bottom, 0px)) max(.75rem, env(safe-area-inset-left)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -8px 20px -12px var(--shadow); }
+  .bar .btn { min-height: 52px; min-width: 0; padding-inline: .75rem; font-size: 1.05rem; font-weight: 700; }
+  .bar-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 52px; padding: 0; border: 0; border-radius: var(--r); background: transparent; color: var(--heading); font: inherit; font-size: .75rem; font-weight: 600; line-height: 1; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .bar-item:active { background: var(--surface-2); }
+  .bar-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  
+  .bar .theme-toggle { display: flex; width: auto; height: 52px; border: 0; border-radius: var(--r); background: transparent; }
+  .bar .theme-toggle:hover { background: transparent; }
+  .bar .theme-toggle:active { background: var(--surface-2); }
+  .bar .theme-toggle svg { width: 22px; height: 22px; }
   
   .bar.is-away { transform: translateY(100%); visibility: hidden; }
   footer { padding-bottom: calc(2.5rem + 76px + env(safe-area-inset-bottom, 0px)); }
@@ -420,6 +424,9 @@ input, select, textarea { transition: border-color .15s ease; }
 .theme-toggle:active { transform: translateY(1px); }
 .theme-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .theme-toggle .i-sun { display: none; }
+.theme-toggle .lbl-light { display: none; }
+:root[data-theme="dark"] .theme-toggle .lbl-light { display: inline; }
+:root[data-theme="dark"] .theme-toggle .lbl-dark { display: none; }
 :root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
 :root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
 .nav-links .theme-toggle { margin-right: -.75rem; }

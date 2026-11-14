@@ -19,9 +19,6 @@
     { name: "Children’s dentistry", img: "children-dentistry.jpg", desc: "Gentle check-ups, cleanings and fluoride for children, with advice on brushing and diet. Short visits help children feel at ease.", visit: "About 30 minutes", tip: "A parent can stay with the child throughout." }
   ];
   var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
-
-  
-  /* Read live, so changing the system setting takes effect without a reload */
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -124,7 +121,7 @@
   }
   function goToForm(focusName) {
     $("book").scrollIntoView({ behavior: reduceQuery.matches ? "auto" : "smooth", block: "start" });
-    if (focusName) setTimeout(function () { $("name").focus({ preventScroll: true }); }, reduceQuery.matches ? 0 : 450);
+    if (focusName) setTimeout(function () { $("last_name").focus({ preventScroll: true }); }, reduceQuery.matches ? 0 : 450);
   }
   pickBtn.addEventListener("click", function () {
     if (!chosen) return;
@@ -231,7 +228,7 @@
   }
 
   /* ---------- Booking form ---------- */
-  var form = $("form"), nameEl = $("name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
+  var form = $("form"), lastEl = $("last_name"), firstEl = $("first_name"), middleEl = $("middle_name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
 
   function buildReasons() {
     reasonEl.innerHTML = '<option value="">Choose a reason</option>';
@@ -274,9 +271,27 @@
     if (/^9\d{9}$/.test(d)) return "+63" + d;
     return null;
   }
+  /* THE HAND-OFF POINT. Returns exactly what the form collected, already validated and cleaned:
+       last_name        string          "Santos"
+       first_name       string          "Maria"
+       middle_name      string | null   "Reyes", or null when left blank
+       phone_e164       string          "+639171234567"   (always +63 and 10 digits)
+       email            string | null   null when left blank
+       reason           string          the chosen treatment, or "Tooth pain or emergency" etc.
+       notes            string | null   free text from the patient
+       requested_start  string          ISO 8601 with Manila offset, "2026-11-09T10:30:00+08:00"
+       consent_given    boolean         always true (the form cannot be submitted without it)
+     Call this only after validate() returned no errors. booking-api.js turns it into the Supabase call. */
+  /* Trim and squash repeated spaces: "  Dela   Cruz " -> "Dela Cruz" */
+  function cleanName(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  /* Letters (any language), spaces, and . ' - are allowed: "Ma. Teresa", "Dela Cruz", "O'Brien", "Jr." */
+  var NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;
+  function displayName(p) { return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "); }
   function collectBooking() {
     return {
-      full_name: nameEl.value.trim(),
+      last_name: cleanName(lastEl.value),
+      first_name: cleanName(firstEl.value),
+      middle_name: cleanName(middleEl.value) || null,
       phone_e164: normalizePhone(phoneEl.value),
       email: emailEl.value.trim() || null,
       reason: reasonEl.value,
@@ -287,7 +302,12 @@
   }
   function validate() {
     var errs = {};
-    if (nameEl.value.trim().length < 2) errs.name = "Enter your full name.";
+    var last = cleanName(lastEl.value), first = cleanName(firstEl.value), middle = cleanName(middleEl.value);
+    if (!last) errs.last_name = "Enter your last name.";
+    else if (!NAME_OK.test(last)) errs.last_name = "Use letters only. Spaces, periods, hyphens and apostrophes are fine.";
+    if (!first) errs.first_name = "Enter your first name.";
+    else if (!NAME_OK.test(first)) errs.first_name = "Use letters only. Spaces, periods, hyphens and apostrophes are fine.";
+    if (middle && !NAME_OK.test(middle)) errs.middle_name = "Use letters only, or leave this blank.";
     if (!normalizePhone(phoneEl.value)) errs.phone = "Enter a Philippine mobile number, like 0917 123 4567.";
     if (emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailEl.value.trim())) errs.email = "Check the email address. It should look like name@example.com.";
     if (!reasonEl.value) errs.reason = "Choose a reason for your visit.";
@@ -303,7 +323,7 @@
   buildReasons();
   buildTimeOptions("");
   dateEl.addEventListener("change", function () { buildTimeOptions(dateEl.value); });
-  ["name", "phone", "email", "reason", "date", "time", "consent"].forEach(function (k) {
+  ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "consent"].forEach(function (k) {
     var el = $(k);
     el.addEventListener("input", function () { setError(k, ""); $("form-err").textContent = ""; });
     el.addEventListener("change", function () { setError(k, ""); });
@@ -313,7 +333,7 @@
     e.preventDefault();
     $("form-err").textContent = "";
     var errs = validate();
-    var order = ["name", "phone", "email", "reason", "date", "time", "consent"];
+    var order = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "consent"];
     var firstBad = null;
     order.forEach(function (k) {
       setError(k, errs[k] || "");
@@ -331,7 +351,7 @@
       btn.textContent = "Request appointment";
       showDone(payload, sent);
     }
-
+    /* No Supabase config yet: show the confirmation card as a preview and send nothing */
     if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
     window.ClinicAPI.submitBooking(payload)
       .then(function () { finish(true); })
@@ -345,7 +365,7 @@
   function showDone(p, sent) {
     var list = $("done-list");
     list.innerHTML = "";
-    [["Name", p.full_name], ["Time requested", longDate(p.requested_start.slice(0, 10)) + ", " + fmtTime(p.requested_start.slice(11, 16))], ["Reason", p.reason], ["Mobile", p.phone_e164]].forEach(function (row) {
+    [["Name", displayName(p)], ["Time requested", longDate(p.requested_start.slice(0, 10)) + ", " + fmtTime(p.requested_start.slice(11, 16))], ["Reason", p.reason], ["Mobile", p.phone_e164]].forEach(function (row) {
       var wrap = document.createElement("div");
       var dt = document.createElement("dt"); dt.textContent = row[0];
       var dd = document.createElement("dd"); dd.textContent = row[1];
@@ -362,13 +382,14 @@
     buildTimeOptions("");
     $("done").hidden = true;
     form.hidden = false;
-    nameEl.focus();
+    lastEl.focus();
   });
 
+  /* ---------- Open or closed, in Manila time ---------- */
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[600, 720]];    
-    return [[600, 870]];                   
+    if (dow === 6) return [[600, 720]];   /* Saturday 10:00 AM to 12:00 PM */
+    return [[600, 870]];                  /* Monday to Friday 10:00 AM to 2:30 PM */
   }
   function statusText() {
     var n = manilaNow();
@@ -416,6 +437,7 @@
       dotsEl.appendChild(b);
     });
 
+    /* dir is "next" or "prev" for moves the visitor made. The first call passes none, so nothing animates on load. */
     function go(i, announce, dir) {
       var previous = current;
       current = (i + slides.length) % slides.length;
@@ -455,6 +477,9 @@
     go(0, false);
   })();
 
+  /* ---------- Scroll reveals ----------
+     Four large blocks ease into place the first time they come into view.
+     They start partly visible (see .reveal in the CSS), so nothing is ever hidden outright. */
   (function () {
     var blocks = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -472,7 +497,7 @@
     Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
   })();
 
-
+  /* ---------- Phone bottom bar: step aside while the booking form is on screen ---------- */
   (function () {
     var bar = $("bar"), book = $("book");
     if (!bar || !book || !("IntersectionObserver" in window)) return;
@@ -490,7 +515,8 @@
     function apply(theme) {
       root.setAttribute("data-theme", theme);
       if (meta) meta.setAttribute("content", theme === "dark" ? "#141020" : "#FFFFFF");
-      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-checked", theme === "dark" ? "true" : "false"); });
+      /* the label names what a tap will do */
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); });
     }
     Array.prototype.forEach.call(buttons, function (b) {
       b.addEventListener("click", function () {
@@ -505,6 +531,7 @@
     }
     apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
   })();
+
   renderDays();
   renderTimes(true, true);
   updatePickBtn();

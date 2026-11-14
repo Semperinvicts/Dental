@@ -14,7 +14,9 @@
 
   var FRIENDLY = {
     consent_required: "Please tick the privacy consent box to continue.",
-    invalid_name: "Please check your full name.",
+    invalid_first_name: "Please check your first name.",
+    invalid_last_name: "Please check your last name.",
+    invalid_middle_name: "Please check your middle name, or leave it blank.",
     invalid_phone: "Please check your mobile number. It should look like 0917 123 4567.",
     invalid_email: "Please check your email address.",
     invalid_reason: "Please choose a reason for your visit.",
@@ -33,7 +35,9 @@
   /* MGA VALUES */
   function toRpcArgs(p) {
     return {
-      p_full_name: p.full_name,
+      p_first_name: p.first_name,
+      p_middle_name: p.middle_name,
+      p_last_name: p.last_name,
       p_phone_e164: p.phone_e164,
       p_email: p.email,
       p_reason: p.reason,
@@ -81,7 +85,6 @@
           var body = null;
           try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
           if (!res.ok) {
-            /* PostgREST error shape: { code, message, details, hint }. Log it for the developer. */
             if (window.console) console.error("Booking failed", res.status, body || text);
             var key = body && typeof body.message === "string" ? body.message : "";
             throw fail("HTTP " + res.status + (key ? " " + key : ""), FRIENDLY[key], { status: res.status, body: body });
