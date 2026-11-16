@@ -81,6 +81,10 @@
         activeDay = ds;
         renderDays();
         renderTimes(true);
+        /* the buttons were rebuilt, so put keyboard focus back on the chosen day */
+        var cur = daysEl.querySelector('[aria-pressed="true"]');
+        if (cur) cur.focus({ preventScroll: true });
+        announcePick("Showing times for " + longDate(ds) + ".");
       });
       daysEl.appendChild(b);
     });
@@ -101,6 +105,9 @@
         chosen = { date: activeDay, time: t };
         renderTimes(false, false, t);
         updatePickBtn(true);
+        var cur = timesEl.querySelector('[aria-pressed="true"]');
+        if (cur) cur.focus({ preventScroll: true });
+        announcePick("Selected " + longDate(activeDay) + " at " + fmtTime(t) + ".");
       });
       timesEl.appendChild(b);
     });
@@ -119,6 +126,7 @@
       pickBtn.textContent = "Choose a time";
     }
   }
+  function announcePick(msg) { $("pickLive").textContent = msg; }
   function goToForm(focusName) {
     $("book").scrollIntoView({ behavior: reduceQuery.matches ? "auto" : "smooth", block: "start" });
     if (focusName) setTimeout(function () { $("last_name").focus({ preventScroll: true }); }, reduceQuery.matches ? 0 : 450);
@@ -128,7 +136,9 @@
     dateEl.value = chosen.date;
     buildTimeOptions(chosen.date);
     timeEl.value = chosen.time;
-    ["date", "time"].forEach(function (k) { setError(k, ""); });
+    check("date");
+    check("time");
+    showPrefill("Your day and time are filled in: " + shortDate(chosen.date) + " at " + fmtTime(chosen.time) + ". You can change them below.");
     goToForm(true);
   });
 
@@ -190,19 +200,18 @@
 
     $("svcBook").addEventListener("click", function () {
       reasonEl.value = s.name;
-      setError("reason", "");
+      check("reason");
+      showPrefill("The reason for your visit is set to " + s.name + ". You can change it below.");
       goToForm(true);
     });
   }
 
-  /* Tabs are built once and updated in place. Rebuilding them reset the horizontal scroll on phones. */
   function paintTabs() {
     Array.prototype.forEach.call(tabsEl.children, function (b, i) {
       b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
       b.tabIndex = i === activeSvc ? 0 : -1;
     });
   }
-  /* On phones the tabs scroll sideways: keep the chosen one in view and fade the edge that hides more */
   function updateTabFade() {
     var max = tabsEl.scrollWidth - tabsEl.clientWidth;
     var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
@@ -229,6 +238,15 @@
 
   /* ---------- Booking form ---------- */
   var form = $("form"), lastEl = $("last_name"), firstEl = $("first_name"), middleEl = $("middle_name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
+  var FIELDS = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "notes", "consent"];
+  var NOTES_MAX = 1000;
+  var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var DATE_HINT = "Monday to Saturday. Closed on Sundays.";
+  var CALL_TEL = "+639285069896", CALL_TEXT = "+63 928 506 9896";
+  var SERVER_FIELD = { consent_required: "consent", invalid_first_name: "first_name", invalid_last_name: "last_name", invalid_middle_name: "middle_name", invalid_phone: "phone", invalid_email: "email", invalid_reason: "reason", notes_too_long: "notes", invalid_time: "time", date_too_soon: "date" };
+  var DOMAIN_FIX = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmail.con": "gmail.com", "gmail.cmo": "gmail.com", "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "outlook.con": "outlook.com" };
+  var typed = {};          
+  var lastCountStep = -1;
 
   function buildReasons() {
     reasonEl.innerHTML = '<option value="">Choose a reason</option>';
@@ -264,6 +282,19 @@
     var input = $(key);
     if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
   }
+  function setValid(key, on) {
+    var el = $(key), field = el && el.closest ? el.closest(".field") : null;
+    if (field) field.classList.toggle("is-valid", !!on);
+  }
+  function fmtPhone(e164) { return "+63 " + e164.slice(3, 6) + " " + e164.slice(6, 9) + " " + e164.slice(9); }
+  function hoursFor(dateStr) { var w = windows(fromYmd(dateStr).getUTCDay())[0]; return w ? fmtMin(w[0]) + " to " + fmtMin(w[1]) : ""; }
+  function emailSuggestion() {
+    var v = emailEl.value.trim(), at = v.lastIndexOf("@");
+    if (at < 1 || !EMAIL_OK.test(v)) return "";
+    var fix = DOMAIN_FIX[v.slice(at + 1).toLowerCase()];
+    return fix ? v.slice(0, at + 1) + fix : "";
+  }
+
   function normalizePhone(raw) {
     var d = String(raw).replace(/\D/g, "");
     if (/^63\d{10}$/.test(d)) return "+" + d;
@@ -271,20 +302,7 @@
     if (/^9\d{9}$/.test(d)) return "+63" + d;
     return null;
   }
-  /* THE HAND-OFF POINT. Returns exactly what the form collected, already validated and cleaned:
-       last_name        string          "Santos"
-       first_name       string          "Maria"
-       middle_name      string | null   "Reyes", or null when left blank
-       phone_e164       string          "+639171234567"   (always +63 and 10 digits)
-       email            string | null   null when left blank
-       reason           string          the chosen treatment, or "Tooth pain or emergency" etc.
-       notes            string | null   free text from the patient
-       requested_start  string          ISO 8601 with Manila offset, "2026-11-09T10:30:00+08:00"
-       consent_given    boolean         always true (the form cannot be submitted without it)
-     Call this only after validate() returned no errors. booking-api.js turns it into the Supabase call. */
-  /* Trim and squash repeated spaces: "  Dela   Cruz " -> "Dela Cruz" */
   function cleanName(s) { return String(s).replace(/\s+/g, " ").trim(); }
-  /* Letters (any language), spaces, and . ' - are allowed: "Ma. Teresa", "Dela Cruz", "O'Brien", "Jr." */
   var NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;
   function displayName(p) { return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "); }
   function collectBooking() {
@@ -300,65 +318,180 @@
       consent_given: consentEl.checked
     };
   }
+  function fieldErr(k) {
+    var v;
+    switch (k) {
+      case "last_name":
+      case "first_name":
+        v = cleanName($(k).value);
+        if (!v) return "Enter your " + (k === "last_name" ? "last" : "first") + " name.";
+        if (!NAME_OK.test(v)) return "Use letters only. Spaces, periods, hyphens and apostrophes are fine.";
+        return "";
+      case "middle_name":
+        v = cleanName(middleEl.value);
+        return v && !NAME_OK.test(v) ? "Use letters only, or leave this blank." : "";
+      case "phone":
+        if (normalizePhone(phoneEl.value)) return "";
+        return phoneEl.value.replace(/\D/g, "") ? "That does not look like a Philippine mobile number. Try 0917 123 4567." : "Enter your mobile number, like 0917 123 4567.";
+      case "email":
+        v = emailEl.value.trim();
+        return v && !EMAIL_OK.test(v) ? "Check the email address. It should look like name@example.com." : "";
+      case "reason":
+        return reasonEl.value ? "" : "Choose a reason for your visit.";
+      case "date":
+        if (!dateEl.value) return "Choose a date.";
+        if (dateEl.value < tomorrow) return "Choose a date from tomorrow onward.";
+        if (fromYmd(dateEl.value).getUTCDay() === 0) return "The clinic is closed on Sundays. Choose Monday to Saturday.";
+        return "";
+      case "time":
+        return timeEl.value ? "" : "Choose a time.";
+      case "consent":
+        return consentEl.checked ? "" : "Tick the box to continue.";
+    }
+    return "";
+  }
+  function isEmpty(k) { var el = $(k); return k === "consent" ? !el.checked : !String(el.value).trim(); }
+  function help(k) {
+    var p, n, fix;
+    if (k === "phone") {
+      p = $("phone-hint");
+      n = normalizePhone(phoneEl.value);
+      p.textContent = n ? "We will use " + fmtPhone(n) + "." : "";
+      p.classList.toggle("ok", !!n);
+    } else if (k === "email") {
+      p = $("email-hint");
+      p.textContent = "";
+      fix = emailSuggestion();
+      if (fix) {
+        p.appendChild(document.createTextNode("Did you mean "));
+        var strong = document.createElement("strong"); strong.textContent = fix;
+        p.appendChild(strong);
+        p.appendChild(document.createTextNode("? "));
+        var use = document.createElement("button"); use.type = "button"; use.textContent = "Use it";
+        use.addEventListener("click", function () { emailEl.value = fix; check("email"); emailEl.focus(); });
+        p.appendChild(use);
+      }
+    } else if (k === "date") {
+      p = $("date-hint");
+      var ok = dateEl.value && !fieldErr("date");
+      p.textContent = ok ? longDate(dateEl.value) + ": open " + hoursFor(dateEl.value) + "." : DATE_HINT;
+      p.classList.toggle("ok", !!ok);
+    }
+  }
+  function check(k) {
+    var msg = fieldErr(k);
+    setError(k, msg);
+    setValid(k, !msg && k !== "consent" && k !== "notes" && !isEmpty(k) && !(k === "email" && emailSuggestion()));
+    help(k);
+    return msg;
+  }
+  function updateCount() {
+    var n = notesEl.value.length, left = NOTES_MAX - n;
+    $("notes-count").textContent = n + " / " + NOTES_MAX;
+    $("notes-count").classList.toggle("warn", left <= 100);
+    var step = left <= 0 ? 0 : left <= 20 ? 20 : left <= 50 ? 50 : left <= 100 ? 100 : -1;
+    if (step !== lastCountStep) {
+      lastCountStep = step;
+      $("notes-left").textContent = step < 0 ? "" : step === 0 ? "Character limit reached." : left + " characters left.";
+    }
+  }
   function validate() {
     var errs = {};
-    var last = cleanName(lastEl.value), first = cleanName(firstEl.value), middle = cleanName(middleEl.value);
-    if (!last) errs.last_name = "Enter your last name.";
-    else if (!NAME_OK.test(last)) errs.last_name = "Use letters only. Spaces, periods, hyphens and apostrophes are fine.";
-    if (!first) errs.first_name = "Enter your first name.";
-    else if (!NAME_OK.test(first)) errs.first_name = "Use letters only. Spaces, periods, hyphens and apostrophes are fine.";
-    if (middle && !NAME_OK.test(middle)) errs.middle_name = "Use letters only, or leave this blank.";
-    if (!normalizePhone(phoneEl.value)) errs.phone = "Enter a Philippine mobile number, like 0917 123 4567.";
-    if (emailEl.value.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(emailEl.value.trim())) errs.email = "Check the email address. It should look like name@example.com.";
-    if (!reasonEl.value) errs.reason = "Choose a reason for your visit.";
-    if (!dateEl.value) errs.date = "Choose a date.";
-    else if (dateEl.value < tomorrow) errs.date = "Choose a date from tomorrow onward.";
-    else if (fromYmd(dateEl.value).getUTCDay() === 0) errs.date = "The clinic is closed on Sundays. Choose Monday to Saturday.";
-    if (!timeEl.value) errs.time = "Choose a time.";
-    if (!consentEl.checked) errs.consent = "Tick the box to continue.";
+    FIELDS.forEach(function (k) { var m = fieldErr(k); if (m) errs[k] = m; });
     return errs;
+  }
+
+  function showPrefill(msg) { var p = $("prefill"); p.textContent = msg; p.hidden = false; }
+  function hidePrefill() { $("prefill").hidden = true; }
+  function clearFeedback() {
+    typed = {};
+    FIELDS.forEach(function (k) { setError(k, ""); setValid(k, false); });
+    $("phone-hint").textContent = ""; $("phone-hint").classList.remove("ok");
+    $("email-hint").textContent = "";
+    help("date");
+    updateCount();
+    $("form-err").textContent = "";
+    hidePrefill();
   }
 
   dateEl.min = tomorrow;
   buildReasons();
   buildTimeOptions("");
-  dateEl.addEventListener("change", function () { buildTimeOptions(dateEl.value); });
-  ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "consent"].forEach(function (k) {
+  updateCount();
+  dateEl.addEventListener("change", function () {
+    buildTimeOptions(dateEl.value);
+    setError("time", "");
+    if (timeEl.value) check("time"); else setValid("time", false);
+  });
+  [dateEl, timeEl, reasonEl].forEach(function (el) { el.addEventListener("change", hidePrefill); });
+
+  FIELDS.forEach(function (k) {
     var el = $(k);
-    el.addEventListener("input", function () { setError(k, ""); $("form-err").textContent = ""; });
-    el.addEventListener("change", function () { setError(k, ""); });
+    var isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date";
+    el.addEventListener("input", function () {
+      $("form-err").textContent = "";
+      typed[k] = true;
+      if (k === "notes") updateCount();
+      if (isChoice) return;
+      if (el.getAttribute("aria-invalid") === "true") check(k);    
+      else { setValid(k, false); help(k); }                        
+    });
+    el.addEventListener("change", function () { typed[k] = true; if (isChoice) check(k); });
+    el.addEventListener("blur", function () { if (typed[k] && k !== "notes") check(k); });
   });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    $("form-err").textContent = "";
-    var errs = validate();
-    var order = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "consent"];
-    var firstBad = null;
-    order.forEach(function (k) {
-      setError(k, errs[k] || "");
-      if (errs[k] && !firstBad) firstBad = k;
-    });
-    if (firstBad) { $(firstBad).focus(); return; }
+    var formErr = $("form-err");
+    formErr.textContent = "";
+    var bad = [];
+    FIELDS.forEach(function (k) { typed[k] = true; if (check(k)) bad.push(k); });
+    if (bad.length) {
+      formErr.textContent = bad.length === 1 ? "Please fix the field marked below." : "Please fix the " + bad.length + " fields marked below.";
+      $(bad[0]).focus();
+      return;
+    }
 
     var payload = collectBooking();
     var btn = $("submit");
-    btn.disabled = true;
-    btn.textContent = "Sending request";
-
-    function finish(sent) {
-      btn.disabled = false;
-      btn.textContent = "Request appointment";
-      showDone(payload, sent);
+    function busy(on) {
+      btn.disabled = on;
+      btn.classList.toggle("is-busy", on);
+      btn.textContent = on ? "Sending request" : "Request appointment";
+      form.setAttribute("aria-busy", on ? "true" : "false");
+      $("form-status").textContent = on ? "Sending your request." : "";
     }
-    /* No Supabase config yet: show the confirmation card as a preview and send nothing */
+    function finish(sent) { busy(false); showDone(payload, sent); }
+    function showSendError(msg, callUs) {
+      formErr.textContent = msg;
+      if (callUs) {
+        formErr.appendChild(document.createTextNode(" Or call us on "));
+        var a = document.createElement("a"); a.href = "tel:" + CALL_TEL; a.textContent = CALL_TEXT;
+        formErr.appendChild(a);
+        formErr.appendChild(document.createTextNode("."));
+      }
+    }
+
     if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
+    if (navigator.onLine === false) { showSendError("You look offline. Reconnect and try again. Your details are still here.", true); return; }
+
+    busy(true);
     window.ClinicAPI.submitBooking(payload)
       .then(function () { finish(true); })
       .catch(function (err) {
-        btn.disabled = false;
-        btn.textContent = "Request appointment";
-        $("form-err").textContent = (err && err.userMessage) || "We could not send your request. Check your connection and try again.";
+        busy(false);
+        var key = err && err.body && err.body.message;
+        var field = SERVER_FIELD[key];
+        if (field && err.userMessage) {  
+          setValid(field, false);
+          setError(field, err.userMessage);
+          formErr.textContent = "Please fix the field marked below.";
+          $(field).focus();
+        } else if (err && err.userMessage) {
+          showSendError(err.userMessage, true);
+        } else {
+          showSendError("We could not send your request. Your details are still here, so you can try again.", true);
+        }
       });
   });
 
@@ -373,6 +506,7 @@
       list.appendChild(wrap);
     });
     $("done-preview").hidden = sent;
+    hidePrefill();
     form.hidden = true;
     $("done").hidden = false;
     $("done-h").focus();
@@ -380,16 +514,16 @@
   $("again").addEventListener("click", function () {
     form.reset();
     buildTimeOptions("");
+    clearFeedback();
     $("done").hidden = true;
     form.hidden = false;
     lastEl.focus();
   });
 
-  /* ---------- Open or closed, in Manila time ---------- */
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[600, 720]];   /* Saturday 10:00 AM to 12:00 PM */
-    return [[600, 870]];                  /* Monday to Friday 10:00 AM to 2:30 PM */
+    if (dow === 6) return [[600, 720]];   
+    return [[600, 870]];   
   }
   function statusText() {
     var n = manilaNow();
@@ -412,14 +546,11 @@
     return "See the hours below.";
   }
 
-  /* ---------- Clinic showcase ---------- */
   (function () {
     var slides = Array.prototype.slice.call(document.querySelectorAll("#stage .slide"));
     if (!slides.length) return;
     var dotsEl = $("dots"), live = $("showLive"), stage = $("stage");
     var current = 0, startX = null, startY = null, leaveTimer = null;
-
-    /* A slide whose photo file is missing shows a labelled placeholder instead of a broken image */
     slides.forEach(function (slide) {
       var fig = slide.querySelector(".photo");
       var img = fig.querySelector("img");
@@ -437,7 +568,6 @@
       dotsEl.appendChild(b);
     });
 
-    /* dir is "next" or "prev" for moves the visitor made. The first call passes none, so nothing animates on load. */
     function go(i, announce, dir) {
       var previous = current;
       current = (i + slides.length) % slides.length;
@@ -464,7 +594,6 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
     });
 
-    /* Swipe on touch screens */
     stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
     stage.addEventListener("pointerup", function (e) {
       if (startX === null) return;
@@ -477,9 +606,6 @@
     go(0, false);
   })();
 
-  /* ---------- Scroll reveals ----------
-     Four large blocks ease into place the first time they come into view.
-     They start partly visible (see .reveal in the CSS), so nothing is ever hidden outright. */
   (function () {
     var blocks = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -497,7 +623,6 @@
     Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
   })();
 
-  /* ---------- Phone bottom bar: step aside while the booking form is on screen ---------- */
   (function () {
     var bar = $("bar"), book = $("book");
     if (!bar || !book || !("IntersectionObserver" in window)) return;
@@ -530,6 +655,129 @@
       if (mq.addEventListener) mq.addEventListener("change", onSystem); else if (mq.addListener) mq.addListener(onSystem);
     }
     apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  })();
+
+  (function () {
+    var STEPS = [
+      { target: "days", title: "Pick a day", body: "These are the next days we are open. The clinic is closed on Sundays." },
+      { target: "times", title: "Pick a time", body: "Choose the time that suits you. The dentist confirms it afterwards." },
+      { target: "pickBook", title: "Go to the form", body: "This button lights up once you pick a time. It takes you to a short form with your day and time already filled in." }
+    ];
+    var KEY = "tourSeen";
+    var root = null, spot = null, card = null, elStep, elTitle, elBody, btnBack, btnNext, btnSkip;
+    var idx = 0, opener = null, raf = 0, autoTimer = 0;
+
+    function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+    function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+
+    function build() {
+      root = document.createElement("div");
+      root.className = "tour";
+      root.setAttribute("role", "dialog");
+      root.setAttribute("aria-modal", "true");
+      root.setAttribute("aria-labelledby", "tour-title");
+      root.setAttribute("aria-describedby", "tour-body");
+      root.innerHTML =
+        '<div class="tour-spot" aria-hidden="true"></div>' +
+        '<div class="tour-card" tabindex="-1">' +
+          '<div aria-live="polite">' +
+            '<p class="tour-step"></p>' +
+            '<h3 id="tour-title"></h3>' +
+            '<p class="tour-body" id="tour-body"></p>' +
+          '</div>' +
+          '<div class="tour-foot">' +
+            '<button type="button" class="tour-skip">Skip tour</button>' +
+            '<span class="tour-nav"><button type="button" class="tour-back">Back</button><button type="button" class="btn tour-next">Next</button></span>' +
+          '</div>' +
+        '</div>';
+      spot = root.querySelector(".tour-spot");
+      card = root.querySelector(".tour-card");
+      elStep = root.querySelector(".tour-step");
+      elTitle = root.querySelector("h3");
+      elBody = root.querySelector(".tour-body");
+      btnBack = root.querySelector(".tour-back");
+      btnNext = root.querySelector(".tour-next");
+      btnSkip = root.querySelector(".tour-skip");
+      btnSkip.addEventListener("click", function () { close(); });
+      btnBack.addEventListener("click", function () { show(idx - 1); });
+      btnNext.addEventListener("click", function () { if (idx === STEPS.length - 1) close(); else show(idx + 1); });
+      root.addEventListener("keydown", onKey);
+      document.body.appendChild(root);
+    }
+
+    function place() {
+      if (!root) return;
+      var el = $(STEPS[idx].target);
+      if (!el) return;
+      var r = el.getBoundingClientRect(), pad = 8, gap = 14, m = 12;
+      spot.style.left = (r.left - pad) + "px";
+      spot.style.top = (r.top - pad) + "px";
+      spot.style.width = (r.width + pad * 2) + "px";
+      spot.style.height = (r.height + pad * 2) + "px";
+      var vw = window.innerWidth, vh = window.innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+      var below = vh - (r.bottom + pad) - m, above = r.top - pad - m, top;
+      if (below >= ch + gap) top = r.bottom + pad + gap;
+      else if (above >= ch + gap) top = r.top - pad - gap - ch;
+      else top = Math.max(m, vh - ch - m);                    
+      card.style.top = top + "px";
+      card.style.left = Math.min(Math.max(m, r.left + r.width / 2 - cw / 2), Math.max(m, vw - cw - m)) + "px";
+    }
+    function schedulePlace() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; place(); }); }
+
+    function show(i) {
+      idx = Math.max(0, Math.min(STEPS.length - 1, i));
+      var step = STEPS[idx], el = $(step.target);
+      try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); }
+      elStep.textContent = "Step " + (idx + 1) + " of " + STEPS.length;
+      elTitle.textContent = step.title;
+      elBody.textContent = step.body;
+      btnBack.hidden = idx === 0;
+      btnNext.textContent = idx === STEPS.length - 1 ? "Got it" : "Next";
+      card.classList.remove("swap");
+      void card.offsetWidth;
+      card.classList.add("swap");
+      place();
+      btnNext.focus({ preventScroll: true });
+    }
+
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var f = Array.prototype.filter.call(card.querySelectorAll("button"), function (b) { return !b.hidden; });
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === card)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+
+    function start(from) {
+      if (root) return;
+      cancelAuto();
+      opener = from || null;
+      build();
+      window.addEventListener("resize", schedulePlace);
+      window.addEventListener("scroll", schedulePlace, { passive: true });
+      show(0);
+    }
+    function close() {
+      if (!root) return;
+      remember();
+      window.removeEventListener("resize", schedulePlace);
+      window.removeEventListener("scroll", schedulePlace);
+      root.parentNode.removeChild(root);
+      root = null;
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+      opener = null;
+    }
+
+    function cancelAuto() {
+      clearTimeout(autoTimer);
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.removeEventListener(t, cancelAuto, true); });
+    }
+    $("tourReplay").addEventListener("click", function () { start(this); });
+    if (!seen() && !location.hash && window.scrollY < 200) {
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.addEventListener(t, cancelAuto, true); });
+      autoTimer = setTimeout(function () { cancelAuto(); if (document.visibilityState === "visible") start(null); }, 1800);
+    }
   })();
 
   renderDays();
