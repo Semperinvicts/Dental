@@ -31,6 +31,7 @@
       <a href="#clinic">Clinic</a>
       <a href="#dentist">Dentist</a>
       <a href="#visit">Hours</a>
+      <a href="#track">Track request</a>
       <button class="theme-toggle" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-moon"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></g><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
       <a class="btn" href="#book">Book a visit</a>
     </nav>
@@ -48,6 +49,7 @@
         <div class="actions">
           <a class="btn" href="#book">Book a visit</a>
           <a class="link" href="#services">See treatments</a>
+          <a class="link" href="#track">Track my request</a>
         </div>
       </div>
 
@@ -135,7 +137,7 @@
 
   <section class="block" id="dentist" aria-labelledby="dent-h">
     <div class="wrap dentist reveal">
-      <div class="tile" aria-hidden="true"><span>IS</span></div>
+      <div class="tile"><span aria-hidden="true">IS</span><img src="images/dr-nick.jpg" alt="Portrait of Dr. Nick Tolentino" width="800" height="1000" loading="lazy"></div>
       <div>
         <h2 id="dent-h">Meet Dr. James "Nick" Rodney Tolentino</h2>
         <p class="about">Dr. Nick runs the clinic and sees every patient himself, so you meet the same dentist at each visit.</p>
@@ -154,7 +156,7 @@
     <div class="wrap book-grid">
       <div>
         <h2 id="book-h">Request an appointment</h2>
-        <p class="intro">Tell us what you need and when. The dentist confirms by text or email.</p>
+        <p class="intro">Tell us what you need and when. You get a short code to check on your request any time. No account needed.</p>
 
         
         <p class="prefill" id="prefill" role="status" hidden></p>
@@ -231,9 +233,26 @@
           <span class="tick" aria-hidden="true"></span>
           <h3 id="done-h" tabindex="-1">Request received</h3>
           <dl id="done-list"></dl>
-          <p class="what">Dr. Tolentino reviews every request. You will get a text with a link to confirm, or a new time if this one is not available.</p>
+          <div class="code-card" id="code-card" hidden>
+            <p class="code-label">Your tracking code</p>
+            <p class="code" id="code-value"></p>
+            <p class="code-warn"><strong>Save this code now.</strong> You need it to check your request. If you lose it, call the clinic.</p>
+            <div class="code-actions">
+              <button class="btn" id="code-copy" type="button">Copy code</button>
+              <button class="btn ghost" id="code-link" type="button">Copy link</button>
+              <button class="btn ghost" id="code-share" type="button" hidden>Share</button>
+              <button class="btn ghost" id="code-file" type="button">Save as file</button>
+            </div>
+            <p class="code-state" id="code-state" role="status" data-saved="false">Not saved yet. Tap one of the buttons above.</p>
+            <p class="code-note">We also keep it on this device, but save it somewhere else too, in case you clear your browser.</p>
+          </div>
+
+          <p class="what" id="done-what">Dr. Tolentino reviews every request. Use your code to see if it is confirmed, or if he suggests another time.</p>
           <p class="preview" id="done-preview" hidden>This preview is not connected to the clinic&rsquo;s booking system, so nothing was sent.</p>
-          <button class="btn" id="again" type="button">Make another request</button>
+          <div class="done-actions">
+            <a class="btn" id="code-track" href="#track" hidden>Check my request</a>
+            <button class="btn ghost" id="again" type="button">Make another request</button>
+          </div>
         </div>
       </div>
 
@@ -242,9 +261,35 @@
         <ol class="steps">
           <li><div><strong>Send your request</strong><span>Share the reason for your visit and when you’d like to come in.</span></div></li>
           <li><div><strong>The dentist reviews it</strong><span>Dr. Tolentino approves it, or suggests another time that works.</span></div></li>
-          <li><div><strong>Confirm from your phone</strong><span>You’ll get a text and an email with a link to confirm or decline your appointment.</span></div></li>
+          <li><div><strong>Check your request</strong><span>Use your tracking code to see if it is confirmed, or if the dentist suggests another time.</span></div></li>
         </ol>
         <p class="privacy">Your details are used only to manage your appointments and records.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block track" id="track" aria-labelledby="track-h">
+    <div class="wrap track-grid">
+      <div>
+        <h2 id="track-h">Track your request</h2>
+        <p class="intro">Enter the code you got when you booked. No account needed.</p>
+        <form id="track-form" novalidate>
+          <div class="field">
+            <label for="track-code">Tracking code</label>
+            <input id="track-code" name="track-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" placeholder="K7M2-9QXA" aria-describedby="track-hint track-err">
+            <p class="hint" id="track-hint">8 letters and numbers, like K7M2-9QXA.</p>
+            <p class="err" id="track-err"></p>
+          </div>
+          <button class="btn" id="track-btn" type="submit">Check status</button>
+        </form>
+        <div class="saved" id="saved" hidden>
+          <h3>On this device</h3>
+          <ul id="saved-list"></ul>
+        </div>
+      </div>
+      <div>
+        <div class="status-card" id="track-result" hidden tabindex="-1" aria-live="polite"></div>
+        <p class="track-help" id="track-help">Lost your code? Call us on <a href="tel:+639285069896">+63 928 506 9896</a>.</p>
       </div>
     </div>
   </section>
@@ -255,8 +300,8 @@
         <h2 id="visit-h">Visit the clinic</h2>
         <p class="status" id="status" aria-live="polite">See the hours below.</p>
         <dl class="hours">
-          <div><dt>Monday to Friday</dt><dd>10:00 AM to 2:30 PM</dd></div>
-          <div><dt>Saturday</dt><dd>10:00 AM to 12:00 PM</dd></div>
+          <div><dt>Monday to Friday</dt><dd>8:00 AM to 5:00 PM</dd></div>
+          <div><dt>Saturday</dt><dd>9:00 AM to 1:00 PM</dd></div>
           <div><dt>Sunday</dt><dd>Closed</dd></div>
         </dl>
       </div>
@@ -286,6 +331,7 @@
   <a class="btn" href="#book">Book a visit</a>
   <button class="theme-toggle bar-item" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-moon"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></g><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg><span class="lbl-dark">Dark</span><span class="lbl-light">Light</span></button>
 </div>
+
 
 <script src="booking-api.js"></script>
 <script src="script.js"></script>

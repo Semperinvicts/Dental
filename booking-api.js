@@ -1,14 +1,10 @@
 (function () {
   "use strict";
-
-  /* Pa fill  */
   var CONFIG = {
-    SUPABASE_URL: "", 
-    SUPABASE_ANON_KEY: "",   
+    SUPABASE_URL: "https://vyshkwpijnilyipgwzzj.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_nPVOHvNDHf54wGqV3bKcGA_Q5RcN73V",  
     RPC_NAME: "submit_booking",
-
     EDGE_FUNCTION_URL: "",
-
     TIMEOUT_MS: 15000
   };
 
@@ -20,6 +16,7 @@
     invalid_phone: "Please check your mobile number. It should look like 0917 123 4567.",
     invalid_email: "Please check your email address.",
     invalid_reason: "Please choose a reason for your visit.",
+    invalid_appointment_type: "That visit type is not available. Please choose another.",
     notes_too_long: "Your note is too long. Please shorten it.",
     invalid_time: "That time is outside clinic hours. Please choose another.",
     date_too_soon: "Please choose a date from tomorrow onward.",
@@ -32,7 +29,6 @@
     return !!((CONFIG.EDGE_FUNCTION_URL) || (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY));
   }
 
-  /* MGA VALUES */
   function toRpcArgs(p) {
     return {
       p_first_name: p.first_name,
@@ -43,7 +39,8 @@
       p_reason: p.reason,
       p_notes: p.notes,
       p_requested_start: p.requested_start,
-      p_consent_given: p.consent_given
+      p_consent_given: p.consent_given,
+      p_appointment_type_id: p.appointment_type_id || null
     };
   }
 
@@ -60,17 +57,9 @@
     return e;
   }
 
-  function submitBooking(payload) {
-    if (!isConfigured()) return Promise.reject(fail("ClinicAPI is not configured"));
-
-    var url, options;
-    if (CONFIG.EDGE_FUNCTION_URL) {
-      url = CONFIG.EDGE_FUNCTION_URL;
-      options = { method: "POST", headers: headers(), body: JSON.stringify(payload) };
-    } else {
-      url = trimSlash(CONFIG.SUPABASE_URL) + "/rest/v1/rpc/" + CONFIG.RPC_NAME;
-      options = { method: "POST", headers: headers(), body: JSON.stringify(toRpcArgs(payload)) };
-    }
+  function rpc(name, args, url) {
+    var options = { method: "POST", headers: headers(), body: JSON.stringify(args) };
+    url = url || (trimSlash(CONFIG.SUPABASE_URL) + "/rest/v1/rpc/" + name);
 
     var timer = null;
     if (typeof AbortController !== "undefined") {
@@ -85,16 +74,41 @@
           var body = null;
           try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
           if (!res.ok) {
-            if (window.console) console.error("Booking failed", res.status, body || text);
+            if (window.console) console.error(name + " failed", res.status, body || text);
             var key = body && typeof body.message === "string" ? body.message : "";
             throw fail("HTTP " + res.status + (key ? " " + key : ""), FRIENDLY[key], { status: res.status, body: body });
           }
-          return { id: typeof body === "string" ? body : (body && body.id) || null };
+          return body;
         });
       })
       .then(function (r) { if (timer) clearTimeout(timer); return r; },
             function (e) { if (timer) clearTimeout(timer); throw e; });
   }
 
-  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking };
+  function submitBooking(payload) {
+    if (!isConfigured()) return Promise.reject(fail("ClinicAPI is not configured"));
+    var p = CONFIG.EDGE_FUNCTION_URL
+      ? rpc("book-appointment", payload, CONFIG.EDGE_FUNCTION_URL)
+      : rpc(CONFIG.RPC_NAME, toRpcArgs(payload));
+    return p.then(function (body) {
+      if (typeof body === "string") return { id: body, code: null };
+      return { id: (body && body.id) || null, code: (body && body.code) || null };
+    });
+  }
+
+  /* The visit types the dentist offers: [{ id, name }]. Resolves [] if the list cannot be loaded. */
+  function listAppointmentTypes() {
+    if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.resolve([]);
+    return rpc("list_appointment_types", {}).then(function (rows) { return Array.isArray(rows) ? rows : []; })
+      .catch(function () { return []; });
+  }
+
+  function getBookingStatus(code) {
+    if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.reject(fail("ClinicAPI is not configured"));
+    return rpc("get_booking_status", { p_code: code }).then(function (rows) {
+      return Array.isArray(rows) && rows.length ? rows[0] : null;
+    });
+  }
+
+  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus };
 })();

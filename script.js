@@ -1,12 +1,21 @@
 (function () {
   "use strict";
+
+  
+
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var WEEK_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00", "12:30", "13:00", "13:30", "14:00", "14:30"];
-  var SAT_SLOTS = ["10:00", "10:30", "11:00", "11:30", "12:00"];
+  
+  function halfHours(fromMin, toMin) {
+    var out = [];
+    for (var m = fromMin; m < toMin; m += 30) out.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2));
+    return out;
+  }
+  var WEEK_SLOTS = halfHours(480, 1020);
+  var SAT_SLOTS = halfHours(540, 780);
 
   var SERVICES = [
     { name: "Check-up and cleaning", img: "checkup.jpg",desc: "A full exam of your teeth and gums, scaling to remove plaque and tartar, and polishing. We look for cavities and gum problems early.", visit: "About 45 minutes", tip: "Tell us about any sensitivity or bleeding when you brush." },
@@ -19,11 +28,14 @@
     { name: "Children’s dentistry", img: "children-dentistry.jpg", desc: "Gentle check-ups, cleanings and fluoride for children, with advice on brushing and diet. Short visits help children feel at ease.", visit: "About 30 minutes", tip: "A parent can stay with the child throughout." }
   ];
   var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
+
+  
+  
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, "0"); }
 
-  /* ---------- Dates in Manila time ---------- */
+  
   function manilaNow() {
     var parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
     var o = {};
@@ -61,7 +73,7 @@
     return out;
   }
 
-  /* ---------- Hero time picker ---------- */
+  
   var days = openDays(6);
   var activeDay = days[0];
   var chosen = null;
@@ -81,7 +93,7 @@
         activeDay = ds;
         renderDays();
         renderTimes(true);
-        /* the buttons were rebuilt, so put keyboard focus back on the chosen day */
+        
         var cur = daysEl.querySelector('[aria-pressed="true"]');
         if (cur) cur.focus({ preventScroll: true });
         announcePick("Showing times for " + longDate(ds) + ".");
@@ -142,7 +154,7 @@
     goToForm(true);
   });
 
-  /* ---------- Services: tabs ---------- */
+  
   var tabsEl = $("tabs"), detailEl = $("detail");
   var activeSvc = 0;
 
@@ -199,19 +211,21 @@
     }
 
     $("svcBook").addEventListener("click", function () {
-      reasonEl.value = s.name;
+      reasonEl.value = reasonFor(s.name);
       check("reason");
-      showPrefill("The reason for your visit is set to " + s.name + ". You can change it below.");
+      showPrefill("The reason for your visit is set to " + (reasonEl.value || s.name) + ". You can change it below.");
       goToForm(true);
     });
   }
 
+  
   function paintTabs() {
     Array.prototype.forEach.call(tabsEl.children, function (b, i) {
       b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
       b.tabIndex = i === activeSvc ? 0 : -1;
     });
   }
+  
   function updateTabFade() {
     var max = tabsEl.scrollWidth - tabsEl.clientWidth;
     var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
@@ -236,25 +250,51 @@
     keepTabInView(i);
   }
 
-  /* ---------- Booking form ---------- */
+  
   var form = $("form"), lastEl = $("last_name"), firstEl = $("first_name"), middleEl = $("middle_name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
+
+  
   var FIELDS = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "notes", "consent"];
   var NOTES_MAX = 1000;
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var DATE_HINT = "Monday to Saturday. Closed on Sundays.";
   var CALL_TEL = "+639285069896", CALL_TEXT = "+63 928 506 9896";
-  var SERVER_FIELD = { consent_required: "consent", invalid_first_name: "first_name", invalid_last_name: "last_name", invalid_middle_name: "middle_name", invalid_phone: "phone", invalid_email: "email", invalid_reason: "reason", notes_too_long: "notes", invalid_time: "time", date_too_soon: "date" };
+  
+  var SERVER_FIELD = { consent_required: "consent", invalid_first_name: "first_name", invalid_last_name: "last_name", invalid_middle_name: "middle_name", invalid_phone: "phone", invalid_email: "email", invalid_reason: "reason", invalid_appointment_type: "reason", notes_too_long: "notes", invalid_time: "time", date_too_soon: "date" };
   var DOMAIN_FIX = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmail.con": "gmail.com", "gmail.cmo": "gmail.com", "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "outlook.con": "outlook.com" };
   var typed = {};          
   var lastCountStep = -1;
 
-  function buildReasons() {
+  
+  var SERVICE_TO_TYPE = {
+    "Check-up and cleaning": "Routine Checkup / Oral Exam", "Fillings": "Dental Filling", "Tooth extraction": "Tooth Extraction",
+    "Root canal": "Root Canal Therapy", "Braces and aligners": "Orthodontic Evaluation / Adjustment", "Teeth whitening": "Teeth Whitening",
+    "Crowns and dentures": "Crown or Bridge Fitting / Placement", "Children\u2019s dentistry": "Pediatric Dental Visit"
+  };
+  var typesLoaded = null;      
+  function buildReasons(types) {
+    var keep = reasonEl.value;
     reasonEl.innerHTML = '<option value="">Choose a reason</option>';
-    SERVICES.map(function (s) { return s.name; }).concat(EXTRA_REASONS).forEach(function (r) {
+    function add(text, typeId) {
       var o = document.createElement("option");
-      o.value = r; o.textContent = r;
+      o.value = text; o.textContent = text;
+      if (typeId) o.setAttribute("data-type-id", typeId);
       reasonEl.appendChild(o);
-    });
+    }
+    if (types && types.length) {
+      types.forEach(function (t) { add(t.name, t.id); });
+      ["Not sure, I need advice", "Something else"].forEach(function (r) { add(r); });
+      var mapped = SERVICE_TO_TYPE[keep];            
+      if (keep && !Array.prototype.some.call(reasonEl.options, function (o) { return o.value === keep; }) && mapped) keep = mapped;
+    } else {
+      SERVICES.map(function (s) { return s.name; }).concat(EXTRA_REASONS).forEach(function (r) { add(r); });
+    }
+    if (keep && Array.prototype.some.call(reasonEl.options, function (o) { return o.value === keep; })) reasonEl.value = keep;
+  }
+  function reasonFor(serviceName) {
+    var mapped = SERVICE_TO_TYPE[serviceName];
+    if (mapped && Array.prototype.some.call(reasonEl.options, function (o) { return o.value === mapped; })) return mapped;
+    return serviceName;
   }
   function buildTimeOptions(dateStr) {
     var keep = timeEl.value;
@@ -282,6 +322,7 @@
     var input = $(key);
     if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
   }
+  
   function setValid(key, on) {
     var el = $(key), field = el && el.closest ? el.closest(".field") : null;
     if (field) field.classList.toggle("is-valid", !!on);
@@ -302,7 +343,10 @@
     if (/^9\d{9}$/.test(d)) return "+63" + d;
     return null;
   }
+  
+  
   function cleanName(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  
   var NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;
   function displayName(p) { return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "); }
   function collectBooking() {
@@ -313,11 +357,13 @@
       phone_e164: normalizePhone(phoneEl.value),
       email: emailEl.value.trim() || null,
       reason: reasonEl.value,
+      appointment_type_id: Number((reasonEl.options[reasonEl.selectedIndex] || {}).getAttribute ? reasonEl.options[reasonEl.selectedIndex].getAttribute("data-type-id") : 0) || null,
       notes: notesEl.value.trim() || null,
       requested_start: dateEl.value + "T" + timeEl.value + ":00+08:00",
       consent_given: consentEl.checked
     };
   }
+  
   function fieldErr(k) {
     var v;
     switch (k) {
@@ -351,6 +397,8 @@
     return "";
   }
   function isEmpty(k) { var el = $(k); return k === "consent" ? !el.checked : !String(el.value).trim(); }
+
+  
   function help(k) {
     var p, n, fix;
     if (k === "phone") {
@@ -378,6 +426,7 @@
       p.classList.toggle("ok", !!ok);
     }
   }
+  
   function check(k) {
     var msg = fieldErr(k);
     setError(k, msg);
@@ -389,6 +438,7 @@
     var n = notesEl.value.length, left = NOTES_MAX - n;
     $("notes-count").textContent = n + " / " + NOTES_MAX;
     $("notes-count").classList.toggle("warn", left <= 100);
+    
     var step = left <= 0 ? 0 : left <= 20 ? 20 : left <= 50 ? 50 : left <= 100 ? 100 : -1;
     if (step !== lastCountStep) {
       lastCountStep = step;
@@ -416,8 +466,12 @@
 
   dateEl.min = tomorrow;
   buildReasons();
+  if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.listAppointmentTypes) {
+    window.ClinicAPI.listAppointmentTypes().then(function (types) { if (types.length) { typesLoaded = types; buildReasons(types); } });
+  }
   buildTimeOptions("");
   updateCount();
+  
   dateEl.addEventListener("change", function () {
     buildTimeOptions(dateEl.value);
     setError("time", "");
@@ -433,8 +487,8 @@
       typed[k] = true;
       if (k === "notes") updateCount();
       if (isChoice) return;
-      if (el.getAttribute("aria-invalid") === "true") check(k);    
-      else { setValid(k, false); help(k); }                        
+      if (el.getAttribute("aria-invalid") === "true") check(k);   
+      else { setValid(k, false); help(k); }                       
     });
     el.addEventListener("change", function () { typed[k] = true; if (isChoice) check(k); });
     el.addEventListener("blur", function () { if (typed[k] && k !== "notes") check(k); });
@@ -461,7 +515,8 @@
       form.setAttribute("aria-busy", on ? "true" : "false");
       $("form-status").textContent = on ? "Sending your request." : "";
     }
-    function finish(sent) { busy(false); showDone(payload, sent); }
+    function finish(sent, result) { busy(false); showDone(payload, sent, result); }
+    
     function showSendError(msg, callUs) {
       formErr.textContent = msg;
       if (callUs) {
@@ -472,17 +527,18 @@
       }
     }
 
+    
     if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
     if (navigator.onLine === false) { showSendError("You look offline. Reconnect and try again. Your details are still here.", true); return; }
 
     busy(true);
     window.ClinicAPI.submitBooking(payload)
-      .then(function () { finish(true); })
+      .then(function (result) { finish(true, result); })
       .catch(function (err) {
         busy(false);
         var key = err && err.body && err.body.message;
         var field = SERVER_FIELD[key];
-        if (field && err.userMessage) {  
+        if (field && err.userMessage) {            
           setValid(field, false);
           setError(field, err.userMessage);
           formErr.textContent = "Please fix the field marked below.";
@@ -495,7 +551,109 @@
       });
   });
 
-  function showDone(p, sent) {
+  
+  var STORE_KEY = "siRequests";
+  var lastCode = null, lastDone = null, codeSaved = false;
+
+  
+  function trackLink(code) { return location.href.split(/[?#]/)[0] + "?track=" + encodeURIComponent(code) + "#track"; }
+  function whenText(iso) {
+    var m = manilaParts(iso);
+    return m ? longDate(m.ymd) + " at " + fmtTime(m.hm) : "";
+  }
+  function manilaParts(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d), o = {};
+    parts.forEach(function (x) { o[x.type] = x.value; });
+    return { ymd: o.year + "-" + o.month + "-" + o.day, hm: o.hour + ":" + o.minute };
+  }
+
+  
+  function readSaved() {
+    try { var v = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function writeSaved(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {  } }
+  function rememberCode(code, info) {
+    var list = readSaved().filter(function (x) { return x.code !== code; });
+    var old = readSaved().filter(function (x) { return x.code === code; })[0] || {};
+    list.unshift({ code: code, when: (info && info.when) || old.when || "", visit: (info && info.visit) || old.visit || "" });
+    writeSaved(list);
+    renderSaved();
+  }
+  function forgetCode(code) { writeSaved(readSaved().filter(function (x) { return x.code !== code; })); renderSaved(); }
+
+  
+  function copyText(text) {
+    function fallback() {
+      return new Promise(function (resolve, reject) {
+        var t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+        document.body.appendChild(t); t.select();
+        try { document.execCommand("copy") ? resolve() : reject(new Error("copy")); } catch (e) { reject(e); }
+        document.body.removeChild(t);
+      });
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) return navigator.clipboard.writeText(text).catch(fallback);
+    return fallback();
+  }
+
+  function markSaved(msg) {
+    codeSaved = true;
+    var st = $("code-state");
+    st.textContent = "✓ " + msg;
+    st.setAttribute("data-saved", "true");
+    $("code-card").classList.add("is-saved");
+    var again = $("again");
+    if (again.getAttribute("data-warned")) { again.removeAttribute("data-warned"); again.textContent = "Make another request"; }
+  }
+  
+  function flash(btn, text) {
+    var old = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", old);
+    btn.textContent = text;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = old; }, 2200);
+  }
+  function noteText(code, p) {
+    return ["St. Isidore Dental Clinic", "Appointment request", "",
+      "Tracking code: " + code,
+      "Check your request: " + trackLink(code),
+      p ? "Time requested: " + longDate(p.requested_start.slice(0, 10)) + ", " + fmtTime(p.requested_start.slice(11, 16)) : "",
+      p ? "Reason: " + p.reason : "", "",
+      "Keep this code. You need it to check your request.",
+      "Questions? Call the clinic on " + CALL_TEXT + "."].filter(function (x, i, a) { return x !== "" || a[i - 1] !== ""; }).join("\r\n");
+  }
+  $("code-copy").addEventListener("click", function () {
+    var b = this;
+    copyText(lastCode).then(function () { flash(b, "Copied ✓"); markSaved("Code copied. Paste it into your notes or a message to yourself."); },
+      function () { $("code-state").textContent = "Could not copy. Please write the code down: " + lastCode; });
+  });
+  $("code-link").addEventListener("click", function () {
+    var b = this;
+    copyText(trackLink(lastCode)).then(function () { flash(b, "Copied ✓"); markSaved("Link copied. Paste it into a message to yourself. Opening it shows your request."); },
+      function () { $("code-state").textContent = "Could not copy the link. Please save the code instead: " + lastCode; });
+  });
+  $("code-file").addEventListener("click", function () {
+    var b = this;
+    try {
+      var blob = new Blob([noteText(lastCode, lastDone)], { type: "text/plain" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "St-Isidore-" + lastCode + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      flash(b, "Saved ✓"); markSaved("Saved as a file in your downloads.");
+    } catch (e) { $("code-state").textContent = "Could not save a file. Please copy the code instead: " + lastCode; }
+  });
+  if (navigator.share) {
+    $("code-share").hidden = false;
+    $("code-share").addEventListener("click", function () {
+      navigator.share({ title: "My St. Isidore appointment request", text: "Tracking code: " + lastCode, url: trackLink(lastCode) })
+        .then(function () { markSaved("Shared. Keep that message."); }, function () {  });
+    });
+  }
+
+  function showDone(p, sent, result) {
     var list = $("done-list");
     list.innerHTML = "";
     [["Name", displayName(p)], ["Time requested", longDate(p.requested_start.slice(0, 10)) + ", " + fmtTime(p.requested_start.slice(11, 16))], ["Reason", p.reason], ["Mobile", p.phone_e164]].forEach(function (row) {
@@ -505,6 +663,21 @@
       wrap.appendChild(dt); wrap.appendChild(dd);
       list.appendChild(wrap);
     });
+    var code = sent && result && result.code ? result.code : null;
+    lastCode = code; lastDone = p; codeSaved = false;
+    $("code-card").hidden = !code;
+    $("code-track").hidden = !code;
+    $("code-card").classList.remove("is-saved");
+    if (code) {
+      $("code-value").textContent = code;
+      var st = $("code-state");
+      st.textContent = "Not saved yet. Tap one of the buttons above."; st.setAttribute("data-saved", "false");
+      rememberCode(code, { when: p.requested_start, visit: p.reason });
+    }
+    var again = $("again"); again.removeAttribute("data-warned"); again.textContent = "Make another request";
+    $("done-what").textContent = code
+      ? "Dr. Tolentino reviews every request. Use your code to see if it is confirmed, or if he suggests another time."
+      : "Dr. Tolentino reviews every request.";
     $("done-preview").hidden = sent;
     hidePrefill();
     form.hidden = true;
@@ -512,6 +685,16 @@
     $("done-h").focus();
   }
   $("again").addEventListener("click", function () {
+    var b = this;
+    
+    if (lastCode && !codeSaved && !b.getAttribute("data-warned")) {
+      b.setAttribute("data-warned", "1"); b.textContent = "Continue without saving";
+      var st = $("code-state");
+      st.textContent = "You have not saved your code yet. Tap Copy code first. Your code is " + lastCode + ".";
+      st.setAttribute("data-saved", "warn");
+      $("code-card").scrollIntoView({ block: "center", behavior: reduceQuery.matches ? "auto" : "smooth" });
+      return;
+    }
     form.reset();
     buildTimeOptions("");
     clearFeedback();
@@ -519,11 +702,152 @@
     form.hidden = false;
     lastEl.focus();
   });
+  $("code-track").addEventListener("click", function () { if (lastCode) { $("track-code").value = lastCode; lookup(lastCode, true); } });
 
+  
+  var trackForm = $("track-form"), trackInput = $("track-code"), trackBtn = $("track-btn"), trackErr = $("track-err"), trackOut = $("track-result");
+  
+  function formatCode(raw) {
+    var c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    return c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c;
+  }
+  trackInput.addEventListener("input", function () {
+    var v = formatCode(trackInput.value);
+    if (v !== trackInput.value) trackInput.value = v;
+    trackErr.textContent = "";
+  });
+  trackForm.addEventListener("submit", function (e) { e.preventDefault(); lookup(trackInput.value, true); });
+
+  var STATUS_INFO = {
+    pending: { label: "Waiting for approval", steps: ["Sent", "Dentist reviews", "Confirmed"], state: ["done", "current", "todo"] },
+    confirmed: { label: "Confirmed", steps: ["Sent", "Reviewed", "Confirmed"], state: ["done", "done", "done"] },
+    reschedule_suggested: { label: "Another time suggested", steps: ["Sent", "Reviewed", "New time suggested"], state: ["done", "done", "current"] },
+    rejected: { label: "Not approved", steps: ["Sent", "Reviewed", "Not approved"], state: ["done", "done", "stop"] },
+    cancelled: { label: "Cancelled", steps: ["Sent", "Reviewed", "Cancelled"], state: ["done", "done", "stop"] },
+    completed: { label: "Visit completed", steps: ["Sent", "Confirmed", "Visit completed"], state: ["done", "done", "done"] }
+  };
+  function addEl(parent, tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+  function callLine(parent, before) {
+    var p = addEl(parent, "p", "st-call", before + " ");
+    var a = document.createElement("a"); a.href = "tel:" + CALL_TEL; a.textContent = CALL_TEXT;
+    p.appendChild(a); p.appendChild(document.createTextNode("."));
+  }
+  function renderStatus(row) {
+    var info = STATUS_INFO[row.status] || { label: row.status, steps: [], state: [] };
+    trackOut.innerHTML = "";
+    trackOut.className = "status-card st-" + row.status;
+    var h = addEl(trackOut, "h3", "", "Request " + row.tracking_code);
+    h.id = "track-result-h";
+    addEl(trackOut, "p", "st-pill", info.label);
+
+    var msg = addEl(trackOut, "p", "st-msg");
+    var asked = whenText(row.requested_start);
+    if (row.status === "pending") msg.textContent = "Dr. Tolentino has not answered yet. Check again later. This page shows his answer as soon as it is in.";
+    else if (row.status === "confirmed") msg.textContent = "Your appointment is confirmed for " + whenText(row.confirmed_start || row.requested_start) + ".";
+    else if (row.status === "reschedule_suggested") msg.textContent = "Dr. Tolentino suggested another time: " + whenText(row.suggested_start) + ".";
+    else if (row.status === "rejected") msg.textContent = "Dr. Tolentino could not approve this request.";
+    else if (row.status === "cancelled") msg.textContent = "This request was cancelled.";
+    else if (row.status === "completed") msg.textContent = "This visit is done. Thank you for coming.";
+
+    if (info.steps.length) {
+      var ol = addEl(trackOut, "ol", "st-steps");
+      info.steps.forEach(function (label, i) {
+        var li = addEl(ol, "li", "is-" + info.state[i]);
+        li.appendChild(document.createTextNode(label));
+        addEl(li, "span", "sr", info.state[i] === "done" ? " (done)" : info.state[i] === "current" ? " (now)" : info.state[i] === "stop" ? " (stopped)" : " (next)");
+      });
+    }
+
+    var dl = addEl(trackOut, "dl", "st-facts");
+    function fact(k, v) { if (!v) return; var d = addEl(dl, "div"); addEl(d, "dt", "", k); addEl(d, "dd", "", v); }
+    fact("Visit", row.visit);
+    fact("You asked for", asked);
+    if (row.status === "confirmed" && row.confirmed_start) fact("Confirmed time", whenText(row.confirmed_start));
+    if (row.status === "reschedule_suggested" && row.suggested_start) fact("Suggested time", whenText(row.suggested_start));
+
+    if (row.decision_note) {
+      var note = addEl(trackOut, "div", "st-note");
+      addEl(note, "strong", "", "Message from the dentist");
+      addEl(note, "p", "", row.decision_note);
+    }
+    if (row.status === "reschedule_suggested") callLine(trackOut, "To accept this time or choose another, call us on");
+    if (row.status === "rejected") callLine(trackOut, "To find another time, call us on");
+    if (row.status === "pending") callLine(trackOut, "Need to change something? Call us on");
+
+    var acts = addEl(trackOut, "div", "st-actions");
+    var again = addEl(acts, "button", "btn ghost", "Check again"); again.type = "button";
+    again.addEventListener("click", function () { lookup(row.tracking_code, false); });
+    var n = manilaNow();
+    addEl(trackOut, "p", "st-fine", "Checked today at " + fmtTime(pad(n.h) + ":" + pad(n.mi)) + ".");
+
+    trackOut.hidden = false;
+  }
+  function trackFail(msg) {
+    trackOut.hidden = true;
+    trackErr.textContent = msg;
+    trackInput.setAttribute("aria-invalid", "true");
+  }
+  function lookup(raw, focusResult) {
+    var code = formatCode(raw);
+    trackInput.value = code;
+    trackInput.removeAttribute("aria-invalid");
+    trackErr.textContent = "";
+    if (code.replace("-", "").length < 8) { trackFail("Enter all 8 characters of your code, like K7M2-9QXA."); trackInput.focus(); return; }
+    if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { trackFail("Tracking works once the website is connected to the clinic. Please call us on " + CALL_TEXT + "."); return; }
+    if (navigator.onLine === false) { trackFail("You look offline. Reconnect and try again."); return; }
+    trackBtn.disabled = true; trackBtn.classList.add("is-busy"); trackBtn.textContent = "Checking";
+    window.ClinicAPI.getBookingStatus(code).then(function (row) {
+      if (!row) { trackFail("We could not find that code. Check each character, or call us on " + CALL_TEXT + "."); return; }
+      renderStatus(row);
+      rememberCode(row.tracking_code, { when: row.requested_start, visit: row.visit });
+      if (focusResult) trackOut.focus({ preventScroll: true });
+    }).catch(function () {
+      trackFail("We could not check your request right now. Please try again, or call us on " + CALL_TEXT + ".");
+    }).then(function () {
+      trackBtn.disabled = false; trackBtn.classList.remove("is-busy"); trackBtn.textContent = "Check status";
+    });
+  }
+
+  
+  function renderSaved() {
+    var list = readSaved(), box = $("saved"), ul = $("saved-list");
+    ul.innerHTML = "";
+    box.hidden = !list.length;
+    list.forEach(function (item) {
+      var li = addEl(ul, "li");
+      var open = addEl(li, "button", "saved-open"); open.type = "button";
+      addEl(open, "strong", "", item.code);
+      var m = item.when ? manilaParts(item.when) : null;
+      addEl(open, "span", "", (item.visit ? item.visit + ". " : "") + (m ? shortDate(m.ymd) + ", " + fmtTime(m.hm) : ""));
+      open.addEventListener("click", function () { trackInput.value = item.code; lookup(item.code, true); });
+      var x = addEl(li, "button", "saved-x", "Remove"); x.type = "button";
+      x.setAttribute("aria-label", "Remove code " + item.code + " from this device");
+      x.addEventListener("click", function () { forgetCode(item.code); });
+    });
+  }
+  renderSaved();
+
+  
+  (function () {
+    var m = /[?&]track=([^&#]+)/.exec(location.search);
+    if (!m) return;
+    var code = formatCode(decodeURIComponent(m[1]));
+    if (code.replace("-", "").length < 8) return;
+    trackInput.value = code;
+    setTimeout(function () { lookup(code, false); }, 0);
+  })();
+
+  
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[600, 720]];   
-    return [[600, 870]];   
+    if (dow === 6) return [[540, 780]];   
+    return [[480, 1020]];                 
   }
   function statusText() {
     var n = manilaNow();
@@ -546,11 +870,14 @@
     return "See the hours below.";
   }
 
+  
   (function () {
     var slides = Array.prototype.slice.call(document.querySelectorAll("#stage .slide"));
     if (!slides.length) return;
     var dotsEl = $("dots"), live = $("showLive"), stage = $("stage");
     var current = 0, startX = null, startY = null, leaveTimer = null;
+
+    
     slides.forEach(function (slide) {
       var fig = slide.querySelector(".photo");
       var img = fig.querySelector("img");
@@ -568,6 +895,7 @@
       dotsEl.appendChild(b);
     });
 
+    
     function go(i, announce, dir) {
       var previous = current;
       current = (i + slides.length) % slides.length;
@@ -594,6 +922,7 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
     });
 
+    
     stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
     stage.addEventListener("pointerup", function (e) {
       if (startX === null) return;
@@ -606,6 +935,7 @@
     go(0, false);
   })();
 
+  
   (function () {
     var blocks = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -623,6 +953,7 @@
     Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
   })();
 
+  
   (function () {
     var bar = $("bar"), book = $("book");
     if (!bar || !book || !("IntersectionObserver" in window)) return;
@@ -631,6 +962,7 @@
     }, { threshold: 0.05 }).observe(book);
   })();
 
+  
   (function () {
     var root = document.documentElement;
     var buttons = document.querySelectorAll(".theme-toggle");
@@ -640,7 +972,7 @@
     function apply(theme) {
       root.setAttribute("data-theme", theme);
       if (meta) meta.setAttribute("content", theme === "dark" ? "#141020" : "#FFFFFF");
-      /* the label names what a tap will do */
+      
       Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); });
     }
     Array.prototype.forEach.call(buttons, function (b) {
@@ -657,6 +989,7 @@
     apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
   })();
 
+  
   (function () {
     var STEPS = [
       { target: "days", title: "Pick a day", body: "These are the next days we are open. The clinic is closed on Sundays." },
@@ -705,6 +1038,7 @@
       document.body.appendChild(root);
     }
 
+    
     function place() {
       if (!root) return;
       var el = $(STEPS[idx].target);
@@ -718,7 +1052,7 @@
       var below = vh - (r.bottom + pad) - m, above = r.top - pad - m, top;
       if (below >= ch + gap) top = r.bottom + pad + gap;
       else if (above >= ch + gap) top = r.top - pad - gap - ch;
-      else top = Math.max(m, vh - ch - m);                    
+      else top = Math.max(m, vh - ch - m);                       
       card.style.top = top + "px";
       card.style.left = Math.min(Math.max(m, r.left + r.width / 2 - cw / 2), Math.max(m, vw - cw - m)) + "px";
     }
@@ -727,6 +1061,7 @@
     function show(i) {
       idx = Math.max(0, Math.min(STEPS.length - 1, i));
       var step = STEPS[idx], el = $(step.target);
+      
       try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); }
       elStep.textContent = "Step " + (idx + 1) + " of " + STEPS.length;
       elTitle.textContent = step.title;
@@ -736,6 +1071,12 @@
       card.classList.remove("swap");
       void card.offsetWidth;
       card.classList.add("swap");
+      var r0 = el.getBoundingClientRect(), pad0 = 8, gap0 = 14, m0 = 12, ch0 = card.offsetHeight, vh0 = window.innerHeight;
+      var below0 = vh0 - (r0.bottom + pad0) - m0, above0 = r0.top - pad0 - m0;
+      if (below0 < ch0 + gap0 && above0 < ch0 + gap0) {
+        var group = r0.height + pad0 * 2 + gap0 + ch0;
+        if (group <= vh0 - m0 * 2) window.scrollBy(0, r0.top - ((vh0 - group) / 2 + pad0));
+      }
       place();
       btnNext.focus({ preventScroll: true });
     }
@@ -768,7 +1109,6 @@
       if (opener && opener.focus) opener.focus({ preventScroll: true });
       opener = null;
     }
-
     function cancelAuto() {
       clearTimeout(autoTimer);
       ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.removeEventListener(t, cancelAuto, true); });
@@ -788,4 +1128,12 @@
   updateTabFade();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabFade);
   $("status").textContent = statusText();
+})();
+(function() {
+  var tile = document.querySelector(".tile");
+  var img = tile && tile.querySelector("img");
+  if (!img) return;
+  function missing() { tile.classList.add("no-photo"); }
+  img.addEventListener("error", missing);
+  if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) missing();
 })();
