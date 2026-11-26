@@ -7,7 +7,6 @@
     EDGE_FUNCTION_URL: "",
     TIMEOUT_MS: 15000
   };
-
   var FRIENDLY = {
     consent_required: "Please tick the privacy consent box to continue.",
     invalid_first_name: "Please check your first name.",
@@ -28,7 +27,6 @@
   function isConfigured() {
     return !!((CONFIG.EDGE_FUNCTION_URL) || (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY));
   }
-
   function toRpcArgs(p) {
     return {
       p_first_name: p.first_name,
@@ -52,11 +50,10 @@
 
   function fail(message, userMessage, extra) {
     var e = new Error(message);
-    e.userMessage = userMessage || null;  
+    e.userMessage = userMessage || null;
     if (extra) { for (var k in extra) e[k] = extra[k]; }
     return e;
   }
-
   function rpc(name, args, url) {
     var options = { method: "POST", headers: headers(), body: JSON.stringify(args) };
     url = url || (trimSlash(CONFIG.SUPABASE_URL) + "/rest/v1/rpc/" + name);
@@ -74,6 +71,7 @@
           var body = null;
           try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
           if (!res.ok) {
+            /* PostgREST error shape: { code, message, details, hint }. Log it for the developer. */
             if (window.console) console.error(name + " failed", res.status, body || text);
             var key = body && typeof body.message === "string" ? body.message : "";
             throw fail("HTTP " + res.status + (key ? " " + key : ""), FRIENDLY[key], { status: res.status, body: body });
@@ -96,7 +94,6 @@
     });
   }
 
-  /* The visit types the dentist offers: [{ id, name }]. Resolves [] if the list cannot be loaded. */
   function listAppointmentTypes() {
     if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.resolve([]);
     return rpc("list_appointment_types", {}).then(function (rows) { return Array.isArray(rows) ? rows : []; })
@@ -109,6 +106,14 @@
       return Array.isArray(rows) && rows.length ? rows[0] : null;
     });
   }
+  function getBusySlots(fromYmd, toYmd) {
+    if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.resolve([]);
+    return rpc("get_busy_slots", { p_from: fromYmd, p_to: toYmd }).then(function (rows) {
+      if (!Array.isArray(rows)) return [];
+      return rows.map(function (r) { return { start: Date.parse(r.starts_at), end: Date.parse(r.ends_at) }; })
+                 .filter(function (r) { return isFinite(r.start) && isFinite(r.end); });
+    }).catch(function () { return []; });
+  }
 
-  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus };
+  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus, getBusySlots: getBusySlots };
 })();

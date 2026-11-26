@@ -17,6 +17,17 @@
   var WEEK_SLOTS = halfHours(480, 1020);
   var SAT_SLOTS = halfHours(540, 780);
 
+  
+  var BOOKING_MIN = 40, BOOKING_DAYS = 60;
+  var busy = [];
+  function isTaken(dateStr, t) {
+    var s = Date.parse(dateStr + "T" + t + ":00+08:00");
+    if (!isFinite(s)) return false;
+    var e = s + BOOKING_MIN * 60000;
+    for (var i = 0; i < busy.length; i++) { if (s < busy[i].end && e > busy[i].start) return true; }
+    return false;
+  }
+
   var SERVICES = [
     { name: "Check-up and cleaning", img: "checkup.jpg",desc: "A full exam of your teeth and gums, scaling to remove plaque and tartar, and polishing. We look for cavities and gum problems early.", visit: "About 45 minutes", tip: "Tell us about any sensitivity or bleeding when you brush." },
     { name: "Fillings", img: "filling.jpg", desc: "Tooth-coloured fillings repair cavities and chipped teeth. The tooth is numbed first, then cleaned and rebuilt in one visit.", visit: "45 to 60 minutes", tip: "Avoid chewing on the treated side until the numbness wears off." },
@@ -111,6 +122,14 @@
       b.className = "slot";
       b.style.setProperty("--i", i);
       b.textContent = fmtTime(t);
+      if (isTaken(activeDay, t)) {
+        b.classList.add("taken");
+        b.disabled = true;
+        b.setAttribute("aria-label", fmtTime(t) + ", already taken");
+        b.setAttribute("aria-pressed", "false");
+        timesEl.appendChild(b);
+        return;
+      }
       b.setAttribute("aria-pressed", chosen && chosen.date === activeDay && chosen.time === t ? "true" : "false");
       if (popTime === t) b.classList.add("pop");
       b.addEventListener("click", function () {
@@ -123,6 +142,8 @@
       });
       timesEl.appendChild(b);
     });
+    var note = $("slotNote");
+    if (note) note.hidden = !slotsFor(activeDay).some(function (t) { return isTaken(activeDay, t); });
   }
   function updatePickBtn(bump) {
     if (chosen) {
@@ -311,9 +332,10 @@
     slotsFor(dateStr).forEach(function (t) {
       var o = document.createElement("option");
       o.value = t; o.textContent = fmtTime(t);
+      if (isTaken(dateStr, t)) { o.disabled = true; o.textContent += " (taken)"; }
       timeEl.appendChild(o);
     });
-    if (keep && slotsFor(dateStr).indexOf(keep) !== -1) timeEl.value = keep;
+    if (keep && slotsFor(dateStr).indexOf(keep) !== -1 && !isTaken(dateStr, keep)) timeEl.value = keep;
   }
   function setError(key, msg) {
     var p = $(key + "-err");
@@ -387,10 +409,13 @@
       case "date":
         if (!dateEl.value) return "Choose a date.";
         if (dateEl.value < tomorrow) return "Choose a date from tomorrow onward.";
+        if (dateEl.value > dateEl.max) return "Choose a date within the next " + BOOKING_DAYS + " days.";
         if (fromYmd(dateEl.value).getUTCDay() === 0) return "The clinic is closed on Sundays. Choose Monday to Saturday.";
         return "";
       case "time":
-        return timeEl.value ? "" : "Choose a time.";
+        if (!timeEl.value) return "Choose a time.";
+        if (dateEl.value && isTaken(dateEl.value, timeEl.value)) return "That time is already taken. Choose another.";
+        return "";
       case "consent":
         return consentEl.checked ? "" : "Tick the box to continue.";
     }
@@ -465,11 +490,22 @@
   }
 
   dateEl.min = tomorrow;
+  dateEl.max = ymd(addDays(today, BOOKING_DAYS));
   buildReasons();
   if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.listAppointmentTypes) {
     window.ClinicAPI.listAppointmentTypes().then(function (types) { if (types.length) { typesLoaded = types; buildReasons(types); } });
   }
   buildTimeOptions("");
+  
+  if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.getBusySlots) {
+    window.ClinicAPI.getBusySlots(tomorrow, ymd(addDays(today, BOOKING_DAYS))).then(function (rows) {
+      if (!rows.length) return;
+      busy = rows;
+      if (chosen && isTaken(chosen.date, chosen.time)) { chosen = null; updatePickBtn(false); announcePick("That time was just taken. Please choose another."); }
+      renderTimes(false);
+      if (dateEl.value) { buildTimeOptions(dateEl.value); if (timeEl.value) check("time"); }
+    });
+  }
   updateCount();
   
   dateEl.addEventListener("change", function () {
@@ -1071,6 +1107,7 @@
       card.classList.remove("swap");
       void card.offsetWidth;
       card.classList.add("swap");
+      
       var r0 = el.getBoundingClientRect(), pad0 = 8, gap0 = 14, m0 = 12, ch0 = card.offsetHeight, vh0 = window.innerHeight;
       var below0 = vh0 - (r0.bottom + pad0) - m0, above0 = r0.top - pad0 - m0;
       if (below0 < ch0 + gap0 && above0 < ch0 + gap0) {
@@ -1081,6 +1118,7 @@
       btnNext.focus({ preventScroll: true });
     }
 
+    
     function onKey(e) {
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (e.key !== "Tab") return;
@@ -1109,6 +1147,8 @@
       if (opener && opener.focus) opener.focus({ preventScroll: true });
       opener = null;
     }
+
+    
     function cancelAuto() {
       clearTimeout(autoTimer);
       ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.removeEventListener(t, cancelAuto, true); });
@@ -1120,6 +1160,7 @@
     }
   })();
 
+  
   renderDays();
   renderTimes(true, true);
   updatePickBtn();
@@ -1129,6 +1170,8 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabFade);
   $("status").textContent = statusText();
 })();
+
+
 (function() {
   var tile = document.querySelector(".tile");
   var img = tile && tile.querySelector("img");

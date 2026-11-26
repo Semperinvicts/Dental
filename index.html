@@ -58,6 +58,7 @@
         <p class="sub">We're open Monday to Saturday</p>
         <div class="days" id="days" role="group" aria-label="Day"></div>
         <div class="times enter" id="times" role="group" aria-label="Time"></div>
+        <p class="slot-note" id="slotNote" hidden>Greyed-out times are already booked.</p>
         <button class="btn" id="pickBook" type="button" disabled>Choose a time</button>
         
         <button class="tour-link" id="tourReplay" type="button">How does booking work?</button>
@@ -233,6 +234,8 @@
           <span class="tick" aria-hidden="true"></span>
           <h3 id="done-h" tabindex="-1">Request received</h3>
           <dl id="done-list"></dl>
+
+          
           <div class="code-card" id="code-card" hidden>
             <p class="code-label">Your tracking code</p>
             <p class="code" id="code-value"></p>
