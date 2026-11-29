@@ -1,1 +1,1192 @@
-!function(){"use strict";var e="Asia/Manila",t=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],n=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],o=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],a=["January","February","March","April","May","June","July","August","September","October","November","December"];function i(e,t){for(var n=[],o=e;o<t;o+=30)n.push(("0"+Math.floor(o/60)).slice(-2)+":"+("0"+o%60).slice(-2));return n}var r=i(480,1020),s=i(540,780),c=[];function d(e,t){var n=Date.parse(e+"T"+t+":00+08:00");if(!isFinite(n))return!1;for(var o=n+24e5,a=0;a<c.length;a++)if(n<c[a].end&&o>c[a].start)return!0;return!1}var l=[{name:"Check-up and cleaning",img:"checkup.jpg",desc:"A full exam of your teeth and gums, scaling to remove plaque and tartar, and polishing. We look for cavities and gum problems early.",visit:"About 45 minutes",tip:"Tell us about any sensitivity or bleeding when you brush."},{name:"Fillings",img:"filling.jpg",desc:"Tooth-coloured fillings repair cavities and chipped teeth. The tooth is numbed first, then cleaned and rebuilt in one visit.",visit:"45 to 60 minutes",tip:"Avoid chewing on the treated side until the numbness wears off."},{name:"Tooth extraction",img:"tooth-extraction.jpeg",desc:"Removal of a tooth that is damaged, infected or crowded. We take an X-ray first and explain aftercare before you leave.",visit:"30 to 60 minutes",tip:"Tell us about blood thinners or other medicines you take."},{name:"Root canal",img:"root-canal.jpg",desc:"Treatment for a tooth with a deep infection or severe pain. The inside of the tooth is cleaned and sealed. It often takes more than one visit.",visit:"60 to 90 minutes per visit",tip:"If you have swelling or severe pain, say so in your request."},{name:"Braces and aligners",img:"braces.jpg",desc:"A consultation to check your bite, take photos and go through braces and aligner options, and what each involves.",visit:"About 30 minutes",tip:"Bring any earlier dental X-rays you have."},{name:"Teeth whitening",img:"teeth-whitening.jpg",desc:"Professional whitening lifts stains from coffee, tea and age. We check your teeth and gums first to make sure it suits you.",visit:"About 60 minutes",tip:"Whitening works on natural teeth. It does not change crowns or fillings."},{name:"Crowns and dentures",img:"crowns.jpg",desc:"Crowns protect a weakened tooth and dentures replace missing ones. We start with an exam and impressions, then fit them at later visits.",visit:"Planning visit of about 45 minutes",tip:"Fitting takes several visits, so book the planning visit first."},{name:"Children’s dentistry",img:"children-dentistry.jpg",desc:"Gentle check-ups, cleanings and fluoride for children, with advice on brushing and diet. Short visits help children feel at ease.",visit:"About 30 minutes",tip:"A parent can stay with the child throughout."}],u=["Tooth pain or emergency","Not sure, I need advice","Something else"],h=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):{matches:!1};function m(e){return document.getElementById(e)}function f(e){return String(e).padStart(2,"0")}function v(){var t=new Intl.DateTimeFormat("en-US",{timeZone:e,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date),n={};return t.forEach(function(e){n[e.type]=e.value}),{y:+n.year,m:+n.month,d:+n.day,h:+n.hour,mi:+n.minute}}function p(e,t){return new Date(e.getTime()+864e5*t)}function g(e){return e.toISOString().slice(0,10)}function y(e){return new Date(e+"T00:00:00Z")}function b(e){var t=e.split(":"),n=+t[0];return(n%12||12)+":"+f(+t[1])+" "+(n>=12?"PM":"AM")}function C(e){return b(f(Math.floor(e/60))+":"+f(e%60))}function w(e){return 6===y(e).getUTCDay()?s:r}function k(e){var t=y(e);return n[t.getUTCDay()]+" "+t.getUTCDate()+" "+a[t.getUTCMonth()]+" "+t.getUTCFullYear()}function x(e){var n=y(e);return t[n.getUTCDay()]+" "+n.getUTCDate()+" "+o[n.getUTCMonth()]}var E=v(),L=new Date(Date.UTC(E.y,E.m-1,E.d)),T=g(p(L,1));var A=function(e){for(var t=[],n=1;t.length<e;){var o=p(L,n++);0!==o.getUTCDay()&&t.push(g(o))}return t}(6),S=A[0],_=null,q=m("days"),M=m("times"),D=m("pickBook");function I(e,t,n){M.classList.toggle("enter",!!e),M.classList.toggle("first",!!t),M.innerHTML="",w(S).forEach(function(e,t){var o=document.createElement("button");if(o.type="button",o.className="slot",o.style.setProperty("--i",t),o.textContent=b(e),d(S,e))return o.classList.add("taken"),o.disabled=!0,o.setAttribute("aria-label",b(e)+", already taken"),o.setAttribute("aria-pressed","false"),void M.appendChild(o);o.setAttribute("aria-pressed",_&&_.date===S&&_.time===e?"true":"false"),n===e&&o.classList.add("pop"),o.addEventListener("click",function(){_={date:S,time:e},I(!1,!1,e),P(!0);var t=M.querySelector('[aria-pressed="true"]');t&&t.focus({preventScroll:!0}),U("Selected "+k(S)+" at "+b(e)+".")}),M.appendChild(o)});var o=m("slotNote");o&&(o.hidden=!w(S).some(function(e){return d(S,e)}))}function P(e){_?(D.disabled=!1,D.textContent="Book "+b(_.time)+", "+x(_.date),e&&(D.classList.remove("bump"),D.offsetWidth,D.classList.add("bump"))):(D.disabled=!0,D.textContent="Choose a time")}function U(e){m("pickLive").textContent=e}function N(e){m("book").scrollIntoView({behavior:h.matches?"auto":"smooth",block:"start"}),e&&setTimeout(function(){m("last_name").focus({preventScroll:!0})},h.matches?0:450)}D.addEventListener("click",function(){_&&(z.value=_.date,ue(_.date),G.value=_.time,we("date"),we("time"),xe("Your day and time are filled in: "+x(_.date)+" at "+b(_.time)+". You can change them below."),N(!0))});var R=m("tabs"),W=m("detail"),B=0;function F(){var e=l[B];W.setAttribute("aria-labelledby","tab-"+B),W.classList.remove("fade"),W.offsetWidth,W.classList.add("fade"),W.innerHTML='<div class="detail-grid"><figure class="detail-photo"><img src="images/'+e.img+'" alt="'+e.name+'" loading="lazy"></figure><div class="detail-content"><h3>'+e.name+'</h3><p class="desc">'+e.desc+'</p><dl class="facts"><div><dt>Usual visit</dt><dd>'+e.visit+"</dd></div><div><dt>Good to know</dt><dd>"+e.tip+'</dd></div></dl><button class="btn" type="button" id="svcBook">Book a visit</button></div></div>';var t=W.querySelector(".detail-photo"),n=t.querySelector("img");n.addEventListener("error",function(){t.classList.add("missing")}),n.complete&&0===n.naturalWidth&&t.classList.add("missing"),m("svcBook").addEventListener("click",function(){var t,n;$.value=(t=e.name,(n=de[t])&&Array.prototype.some.call($.options,function(e){return e.value===n})?n:t),we("reason"),xe("The reason for your visit is set to "+($.value||e.name)+". You can change it below."),N(!0)})}function O(){var e=R.scrollWidth-R.clientWidth,t=e>2&&"row"===getComputedStyle(R).flexDirection;t&&R.scrollLeft>2?R.setAttribute("data-more-start",""):R.removeAttribute("data-more-start"),t&&R.scrollLeft<e-2?R.setAttribute("data-more-end",""):R.removeAttribute("data-more-end")}function j(e,t){B=e,Array.prototype.forEach.call(R.children,function(e,t){e.setAttribute("aria-selected",t===B?"true":"false"),e.tabIndex=t===B?0:-1}),F(),t&&m("tab-"+e).focus({preventScroll:!0}),function(e){var t=R.children[e];if(t&&"row"===getComputedStyle(R).flexDirection){var n=t.offsetLeft-(R.clientWidth-t.offsetWidth)/2;R.scrollTo?R.scrollTo({left:Math.max(0,n),behavior:h.matches?"auto":"smooth"}):R.scrollLeft=Math.max(0,n)}}(e)}R.addEventListener("scroll",O,{passive:!0}),window.addEventListener("resize",O);var H=m("form"),Y=m("last_name"),J=m("first_name"),V=m("middle_name"),K=m("phone"),X=m("email"),$=m("reason"),z=m("date"),G=m("time"),Z=m("notes"),Q=m("consent"),ee=["last_name","first_name","middle_name","phone","email","reason","date","time","notes","consent"],te=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/,ne="Monday to Saturday. Closed on Sundays.",oe="+639285069896",ae="+63 928 506 9896",ie={consent_required:"consent",invalid_first_name:"first_name",invalid_last_name:"last_name",invalid_middle_name:"middle_name",invalid_phone:"phone",invalid_email:"email",invalid_reason:"reason",invalid_appointment_type:"reason",notes_too_long:"notes",invalid_time:"time",date_too_soon:"date"},re={"gmial.com":"gmail.com","gmai.com":"gmail.com","gamil.com":"gmail.com","gmail.con":"gmail.com","gmail.cmo":"gmail.com","yaho.com":"yahoo.com","yahooo.com":"yahoo.com","yahoo.con":"yahoo.com","hotmial.com":"hotmail.com","hotmail.con":"hotmail.com","outlok.com":"outlook.com","outlook.con":"outlook.com"},se={},ce=-1,de={"Check-up and cleaning":"Routine Checkup / Oral Exam",Fillings:"Dental Filling","Tooth extraction":"Tooth Extraction","Root canal":"Root Canal Therapy","Braces and aligners":"Orthodontic Evaluation / Adjustment","Teeth whitening":"Teeth Whitening","Crowns and dentures":"Crown or Bridge Fitting / Placement","Children’s dentistry":"Pediatric Dental Visit"};function le(e){var t=$.value;function n(e,t){var n=document.createElement("option");n.value=e,n.textContent=e,t&&n.setAttribute("data-type-id",t),$.appendChild(n)}if($.innerHTML='<option value="">Choose a reason</option>',e&&e.length){e.forEach(function(e){n(e.name,e.id)}),["Not sure, I need advice","Something else"].forEach(function(e){n(e)});var o=de[t];t&&!Array.prototype.some.call($.options,function(e){return e.value===t})&&o&&(t=o)}else l.map(function(e){return e.name}).concat(u).forEach(function(e){n(e)});t&&Array.prototype.some.call($.options,function(e){return e.value===t})&&($.value=t)}function ue(e){var t=G.value;if(G.innerHTML="",!e||0===y(e).getUTCDay())return G.disabled=!0,void(G.innerHTML='<option value="">Choose a date first</option>');G.disabled=!1;var n=document.createElement("option");n.value="",n.textContent="Choose a time",G.appendChild(n),w(e).forEach(function(t){var n=document.createElement("option");n.value=t,n.textContent=b(t),d(e,t)&&(n.disabled=!0,n.textContent+=" (taken)"),G.appendChild(n)}),t&&-1!==w(e).indexOf(t)&&!d(e,t)&&(G.value=t)}function he(e,t){var n=m(e+"-err");if(n){n.textContent=t;var o=m(e);o&&(t?o.setAttribute("aria-invalid","true"):o.removeAttribute("aria-invalid"))}}function me(e,t){var n=m(e),o=n&&n.closest?n.closest(".field"):null;o&&o.classList.toggle("is-valid",!!t)}function fe(){var e=X.value.trim(),t=e.lastIndexOf("@");if(t<1||!te.test(e))return"";var n=re[e.slice(t+1).toLowerCase()];return n?e.slice(0,t+1)+n:""}function ve(e){var t=String(e).replace(/\D/g,"");return/^63\d{10}$/.test(t)?"+"+t:/^0\d{10}$/.test(t)?"+63"+t.slice(1):/^9\d{9}$/.test(t)?"+63"+t:null}function pe(e){return String(e).replace(/\s+/g," ").trim()}var ge=/^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;function ye(e){return[e.first_name,e.middle_name,e.last_name].filter(Boolean).join(" ")}function be(e){var t;switch(e){case"last_name":case"first_name":return(t=pe(m(e).value))?ge.test(t)?"":"Use letters only. Spaces, periods, hyphens and apostrophes are fine.":"Enter your "+("last_name"===e?"last":"first")+" name.";case"middle_name":return(t=pe(V.value))&&!ge.test(t)?"Use letters only, or leave this blank.":"";case"phone":return ve(K.value)?"":K.value.replace(/\D/g,"")?"That does not look like a Philippine mobile number. Try 0917 123 4567.":"Enter your mobile number, like 0917 123 4567.";case"email":return(t=X.value.trim())&&!te.test(t)?"Check the email address. It should look like name@example.com.":"";case"reason":return $.value?"":"Choose a reason for your visit.";case"date":return z.value?z.value<T?"Choose a date from tomorrow onward.":z.value>z.max?"Choose a date within the next 60 days.":0===y(z.value).getUTCDay()?"The clinic is closed on Sundays. Choose Monday to Saturday.":"":"Choose a date.";case"time":return G.value?z.value&&d(z.value,G.value)?"That time is already taken. Choose another.":"":"Choose a time.";case"consent":return Q.checked?"":"Tick the box to continue."}return""}function Ce(e){var t,n,o,a,i,r;if("phone"===e)t=m("phone-hint"),n=ve(K.value),t.textContent=n?"We will use "+("+63 "+(r=n).slice(3,6)+" "+r.slice(6,9)+" "+r.slice(9)+"."):"",t.classList.toggle("ok",!!n);else if("email"===e){if((t=m("email-hint")).textContent="",o=fe()){t.appendChild(document.createTextNode("Did you mean "));var s=document.createElement("strong");s.textContent=o,t.appendChild(s),t.appendChild(document.createTextNode("? "));var c=document.createElement("button");c.type="button",c.textContent="Use it",c.addEventListener("click",function(){X.value=o,we("email"),X.focus()}),t.appendChild(c)}}else if("date"===e){t=m("date-hint");var d=z.value&&!be("date");t.textContent=d?k(z.value)+": open "+(a=z.value,((i=Ze(y(a).getUTCDay())[0])?C(i[0])+" to "+C(i[1]):"")+"."):ne,t.classList.toggle("ok",!!d)}}function we(e){var t=be(e);return he(e,t),me(e,!(t||"consent"===e||"notes"===e||function(e){var t=m(e);return"consent"===e?!t.checked:!String(t.value).trim()}(e)||"email"===e&&fe())),Ce(e),t}function ke(){var e=Z.value.length,t=1e3-e;m("notes-count").textContent=e+" / 1000",m("notes-count").classList.toggle("warn",t<=100);var n=t<=0?0:t<=20?20:t<=50?50:t<=100?100:-1;n!==ce&&(ce=n,m("notes-left").textContent=n<0?"":0===n?"Character limit reached.":t+" characters left.")}function xe(e){var t=m("prefill");t.textContent=e,t.hidden=!1}function Ee(){m("prefill").hidden=!0}z.min=T,z.max=g(p(L,60)),le(),window.ClinicAPI&&window.ClinicAPI.isConfigured()&&window.ClinicAPI.listAppointmentTypes&&window.ClinicAPI.listAppointmentTypes().then(function(e){e.length&&le(e)}),ue(""),window.ClinicAPI&&window.ClinicAPI.isConfigured()&&window.ClinicAPI.getBusySlots&&window.ClinicAPI.getBusySlots(T,g(p(L,60))).then(function(e){e.length&&(c=e,_&&d(_.date,_.time)&&(_=null,P(!1),U("That time was just taken. Please choose another.")),I(!1),z.value&&(ue(z.value),G.value&&we("time")))}),ke(),z.addEventListener("change",function(){ue(z.value),he("time",""),G.value?we("time"):me("time",!1)}),[z,G,$].forEach(function(e){e.addEventListener("change",Ee)}),ee.forEach(function(e){var t=m(e),n="SELECT"===t.tagName||"checkbox"===t.type||"date"===t.type;t.addEventListener("input",function(){m("form-err").textContent="",se[e]=!0,"notes"===e&&ke(),n||("true"===t.getAttribute("aria-invalid")?we(e):(me(e,!1),Ce(e)))}),t.addEventListener("change",function(){se[e]=!0,n&&we(e)}),t.addEventListener("blur",function(){se[e]&&"notes"!==e&&we(e)})}),H.addEventListener("submit",function(e){e.preventDefault();var t=m("form-err");t.textContent="";var n=[];if(ee.forEach(function(e){se[e]=!0,we(e)&&n.push(e)}),n.length)return t.textContent=1===n.length?"Please fix the field marked below.":"Please fix the "+n.length+" fields marked below.",void m(n[0]).focus();var o={last_name:pe(Y.value),first_name:pe(J.value),middle_name:pe(V.value)||null,phone_e164:ve(K.value),email:X.value.trim()||null,reason:$.value,appointment_type_id:Number(($.options[$.selectedIndex]||{}).getAttribute?$.options[$.selectedIndex].getAttribute("data-type-id"):0)||null,notes:Z.value.trim()||null,requested_start:z.value+"T"+G.value+":00+08:00",consent_given:Q.checked},a=m("submit");function i(e){a.disabled=e,a.classList.toggle("is-busy",e),a.textContent=e?"Sending request":"Request appointment",H.setAttribute("aria-busy",e?"true":"false"),m("form-status").textContent=e?"Sending your request.":""}function r(e,t){i(!1),function(e,t,n){var o=m("done-list");o.innerHTML="",[["Name",ye(e)],["Time requested",k(e.requested_start.slice(0,10))+", "+b(e.requested_start.slice(11,16))],["Reason",e.reason],["Mobile",e.phone_e164]].forEach(function(e){var t=document.createElement("div"),n=document.createElement("dt");n.textContent=e[0];var a=document.createElement("dd");a.textContent=e[1],t.appendChild(n),t.appendChild(a),o.appendChild(t)});var a=t&&n&&n.code?n.code:null;if(Te=a,Ae=e,Se=!1,m("code-card").hidden=!a,m("code-track").hidden=!a,m("code-card").classList.remove("is-saved"),a){m("code-value").textContent=a;var i=m("code-state");i.textContent="Not saved yet. Tap one of the buttons above.",i.setAttribute("data-saved","false"),Pe(a,{when:e.requested_start,visit:e.reason})}var r=m("again");r.removeAttribute("data-warned"),r.textContent="Make another request",m("done-what").textContent=a?"Dr. Tolentino reviews every request. Use your code to see if it is confirmed, or if he suggests another time.":"Dr. Tolentino reviews every request.",m("done-preview").hidden=t,Ee(),H.hidden=!0,m("done").hidden=!1,m("done-h").focus()}(o,e,t)}function s(e,n){if(t.textContent=e,n){t.appendChild(document.createTextNode(" Or call us on "));var o=document.createElement("a");o.href="tel:"+oe,o.textContent=ae,t.appendChild(o),t.appendChild(document.createTextNode("."))}}window.ClinicAPI&&window.ClinicAPI.isConfigured()?!1!==navigator.onLine?(i(!0),window.ClinicAPI.submitBooking(o).then(function(e){r(!0,e)}).catch(function(e){i(!1);var n=e&&e.body&&e.body.message,o=ie[n];o&&e.userMessage?(me(o,!1),he(o,e.userMessage),t.textContent="Please fix the field marked below.",m(o).focus()):e&&e.userMessage?s(e.userMessage,!0):s("We could not send your request. Your details are still here, so you can try again.",!0)})):s("You look offline. Reconnect and try again. Your details are still here.",!0):r(!1)});var Le="siRequests",Te=null,Ae=null,Se=!1;function _e(e){return location.href.split(/[?#]/)[0]+"?track="+encodeURIComponent(e)+"#track"}function qe(e){var t=Me(e);return t?k(t.ymd)+" at "+b(t.hm):""}function Me(t){var n=new Date(t);if(isNaN(n.getTime()))return null;var o=new Intl.DateTimeFormat("en-CA",{timeZone:e,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(n),a={};return o.forEach(function(e){a[e.type]=e.value}),{ymd:a.year+"-"+a.month+"-"+a.day,hm:a.hour+":"+a.minute}}function De(){try{var e=JSON.parse(localStorage.getItem(Le)||"[]");return Array.isArray(e)?e:[]}catch(e){return[]}}function Ie(e){try{localStorage.setItem(Le,JSON.stringify(e.slice(0,6)))}catch(e){}}function Pe(e,t){var n=De().filter(function(t){return t.code!==e}),o=De().filter(function(t){return t.code===e})[0]||{};n.unshift({code:e,when:t&&t.when||o.when||"",visit:t&&t.visit||o.visit||""}),Ie(n),Ge()}function Ue(e){function t(){return new Promise(function(t,n){var o=document.createElement("textarea");o.value=e,o.setAttribute("readonly",""),o.style.cssText="position:fixed;left:-9999px;top:0;opacity:0",document.body.appendChild(o),o.select();try{document.execCommand("copy")?t():n(new Error("copy"))}catch(e){n(e)}document.body.removeChild(o)})}return navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext?navigator.clipboard.writeText(e).catch(t):t()}function Ne(e){Se=!0;var t=m("code-state");t.textContent="✓ "+e,t.setAttribute("data-saved","true"),m("code-card").classList.add("is-saved");var n=m("again");n.getAttribute("data-warned")&&(n.removeAttribute("data-warned"),n.textContent="Make another request")}function Re(e,t){var n=e.getAttribute("data-label")||e.textContent;e.setAttribute("data-label",n),e.textContent=t,clearTimeout(e._t),e._t=setTimeout(function(){e.textContent=n},2200)}m("code-copy").addEventListener("click",function(){var e=this;Ue(Te).then(function(){Re(e,"Copied ✓"),Ne("Code copied. Paste it into your notes or a message to yourself.")},function(){m("code-state").textContent="Could not copy. Please write the code down: "+Te})}),m("code-link").addEventListener("click",function(){var e=this;Ue(_e(Te)).then(function(){Re(e,"Copied ✓"),Ne("Link copied. Paste it into a message to yourself. Opening it shows your request.")},function(){m("code-state").textContent="Could not copy the link. Please save the code instead: "+Te})}),m("code-file").addEventListener("click",function(){var e,t;try{var n=new Blob([(e=Te,t=Ae,["St. Isidore Dental Clinic","Appointment request","","Tracking code: "+e,"Check your request: "+_e(e),t?"Time requested: "+k(t.requested_start.slice(0,10))+", "+b(t.requested_start.slice(11,16)):"",t?"Reason: "+t.reason:"","","Keep this code. You need it to check your request.","Questions? Call the clinic on "+ae+"."].filter(function(e,t,n){return""!==e||""!==n[t-1]}).join("\r\n"))],{type:"text/plain"}),o=document.createElement("a");o.href=URL.createObjectURL(n),o.download="St-Isidore-"+Te+".txt",document.body.appendChild(o),o.click(),document.body.removeChild(o),setTimeout(function(){URL.revokeObjectURL(o.href)},1e3),Re(this,"Saved ✓"),Ne("Saved as a file in your downloads.")}catch(e){m("code-state").textContent="Could not save a file. Please copy the code instead: "+Te}}),navigator.share&&(m("code-share").hidden=!1,m("code-share").addEventListener("click",function(){navigator.share({title:"My St. Isidore appointment request",text:"Tracking code: "+Te,url:_e(Te)}).then(function(){Ne("Shared. Keep that message.")},function(){})})),m("again").addEventListener("click",function(){var e=this;if(Te&&!Se&&!e.getAttribute("data-warned")){e.setAttribute("data-warned","1"),e.textContent="Continue without saving";var t=m("code-state");return t.textContent="You have not saved your code yet. Tap Copy code first. Your code is "+Te+".",t.setAttribute("data-saved","warn"),void m("code-card").scrollIntoView({block:"center",behavior:h.matches?"auto":"smooth"})}H.reset(),ue(""),se={},ee.forEach(function(e){he(e,""),me(e,!1)}),m("phone-hint").textContent="",m("phone-hint").classList.remove("ok"),m("email-hint").textContent="",Ce("date"),ke(),m("form-err").textContent="",Ee(),m("done").hidden=!0,H.hidden=!1,Y.focus()}),m("code-track").addEventListener("click",function(){Te&&(m("track-code").value=Te,ze(Te,!0))});var We=m("track-form"),Be=m("track-code"),Fe=m("track-btn"),Oe=m("track-err"),je=m("track-result");function He(e){var t=String(e).toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8);return t.length>4?t.slice(0,4)+"-"+t.slice(4):t}Be.addEventListener("input",function(){var e=He(Be.value);e!==Be.value&&(Be.value=e),Oe.textContent=""}),We.addEventListener("submit",function(e){e.preventDefault(),ze(Be.value,!0)});var Ye,Je,Ve={pending:{label:"Waiting for approval",steps:["Sent","Dentist reviews","Confirmed"],state:["done","current","todo"]},confirmed:{label:"Confirmed",steps:["Sent","Reviewed","Confirmed"],state:["done","done","done"]},reschedule_suggested:{label:"Another time suggested",steps:["Sent","Reviewed","New time suggested"],state:["done","done","current"]},rejected:{label:"Not approved",steps:["Sent","Reviewed","Not approved"],state:["done","done","stop"]},cancelled:{label:"Cancelled",steps:["Sent","Reviewed","Cancelled"],state:["done","done","stop"]},completed:{label:"Visit completed",steps:["Sent","Confirmed","Visit completed"],state:["done","done","done"]}};function Ke(e,t,n,o){var a=document.createElement(t);return n&&(a.className=n),null!=o&&(a.textContent=o),e.appendChild(a),a}function Xe(e,t){var n=Ke(e,"p","st-call",t+" "),o=document.createElement("a");o.href="tel:"+oe,o.textContent=ae,n.appendChild(o),n.appendChild(document.createTextNode("."))}function $e(e){je.hidden=!0,Oe.textContent=e,Be.setAttribute("aria-invalid","true")}function ze(e,t){var n=He(e);if(Be.value=n,Be.removeAttribute("aria-invalid"),Oe.textContent="",n.replace("-","").length<8)return $e("Enter all 8 characters of your code, like K7M2-9QXA."),void Be.focus();window.ClinicAPI&&window.ClinicAPI.isConfigured()?!1!==navigator.onLine?(Fe.disabled=!0,Fe.classList.add("is-busy"),Fe.textContent="Checking",window.ClinicAPI.getBookingStatus(n).then(function(e){e?(!function(e){var t=Ve[e.status]||{label:e.status,steps:[],state:[]};je.innerHTML="",je.className="status-card st-"+e.status,Ke(je,"h3","","Request "+e.tracking_code).id="track-result-h",Ke(je,"p","st-pill",t.label);var n=Ke(je,"p","st-msg"),o=qe(e.requested_start);if("pending"===e.status?n.textContent="Dr. Tolentino has not answered yet. Check again later. This page shows his answer as soon as it is in.":"confirmed"===e.status?n.textContent="Your appointment is confirmed for "+qe(e.confirmed_start||e.requested_start)+".":"reschedule_suggested"===e.status?n.textContent="Dr. Tolentino suggested another time: "+qe(e.suggested_start)+".":"rejected"===e.status?n.textContent="Dr. Tolentino could not approve this request.":"cancelled"===e.status?n.textContent="This request was cancelled.":"completed"===e.status&&(n.textContent="This visit is done. Thank you for coming."),t.steps.length){var a=Ke(je,"ol","st-steps");t.steps.forEach(function(e,n){var o=Ke(a,"li","is-"+t.state[n]);o.appendChild(document.createTextNode(e)),Ke(o,"span","sr","done"===t.state[n]?" (done)":"current"===t.state[n]?" (now)":"stop"===t.state[n]?" (stopped)":" (next)")})}var i=Ke(je,"dl","st-facts");function r(e,t){if(t){var n=Ke(i,"div");Ke(n,"dt","",e),Ke(n,"dd","",t)}}if(r("Visit",e.visit),r("You asked for",o),"confirmed"===e.status&&e.confirmed_start&&r("Confirmed time",qe(e.confirmed_start)),"reschedule_suggested"===e.status&&e.suggested_start&&r("Suggested time",qe(e.suggested_start)),e.decision_note){var s=Ke(je,"div","st-note");Ke(s,"strong","","Message from the dentist"),Ke(s,"p","",e.decision_note)}"reschedule_suggested"===e.status&&Xe(je,"To accept this time or choose another, call us on"),"rejected"===e.status&&Xe(je,"To find another time, call us on"),"pending"===e.status&&Xe(je,"Need to change something? Call us on");var c=Ke(je,"div","st-actions"),d=Ke(c,"button","btn ghost","Check again");d.type="button",d.addEventListener("click",function(){ze(e.tracking_code,!1)});var l=v();Ke(je,"p","st-fine","Checked today at "+b(f(l.h)+":"+f(l.mi))+"."),je.hidden=!1}(e),Pe(e.tracking_code,{when:e.requested_start,visit:e.visit}),t&&je.focus({preventScroll:!0})):$e("We could not find that code. Check each character, or call us on "+ae+".")}).catch(function(){$e("We could not check your request right now. Please try again, or call us on "+ae+".")}).then(function(){Fe.disabled=!1,Fe.classList.remove("is-busy"),Fe.textContent="Check status"})):$e("You look offline. Reconnect and try again."):$e("Tracking works once the website is connected to the clinic. Please call us on "+ae+".")}function Ge(){var e=De(),t=m("saved"),n=m("saved-list");n.innerHTML="",t.hidden=!e.length,e.forEach(function(e){var t=Ke(n,"li"),o=Ke(t,"button","saved-open");o.type="button",Ke(o,"strong","",e.code);var a=e.when?Me(e.when):null;Ke(o,"span","",(e.visit?e.visit+". ":"")+(a?x(a.ymd)+", "+b(a.hm):"")),o.addEventListener("click",function(){Be.value=e.code,ze(e.code,!0)});var i=Ke(t,"button","saved-x","Remove");i.type="button",i.setAttribute("aria-label","Remove code "+e.code+" from this device"),i.addEventListener("click",function(){var t;t=e.code,Ie(De().filter(function(e){return e.code!==t})),Ge()})})}function Ze(e){return 0===e?[]:6===e?[[540,780]]:[[480,1020]]}Ge(),function(){var e=/[?&]track=([^&#]+)/.exec(location.search);if(e){var t=He(decodeURIComponent(e[1]));t.replace("-","").length<8||(Be.value=t,setTimeout(function(){ze(t,!1)},0))}}(),function(){var e=Array.prototype.slice.call(document.querySelectorAll("#stage .slide"));if(e.length){var t=m("dots"),n=m("showLive"),o=m("stage"),a=0,i=null,r=null,s=null;e.forEach(function(e){var t=e.querySelector(".photo"),n=t.querySelector("img");function o(){t.classList.add("missing")}n.addEventListener("error",o),n.complete&&0===n.naturalWidth&&n.getAttribute("src")&&o()}),e.forEach(function(e,n){var o=document.createElement("button");o.type="button",o.className="dot",o.setAttribute("aria-label","Show "+e.querySelector("h3").textContent),o.addEventListener("click",function(){c(n,!0,n>a?"next":"prev")}),t.appendChild(o)}),m("showPrev").addEventListener("click",function(){c(a-1,!0,"prev")}),m("showNext").addEventListener("click",function(){c(a+1,!0,"next")}),m("show").addEventListener("keydown",function(e){"ArrowLeft"===e.key?(e.preventDefault(),c(a-1,!0,"prev")):"ArrowRight"===e.key&&(e.preventDefault(),c(a+1,!0,"next"))}),o.addEventListener("pointerdown",function(e){i=e.clientX,r=e.clientY}),o.addEventListener("pointerup",function(e){if(null!==i){var t=e.clientX-i,n=e.clientY-r;i=r=null,Math.abs(t)>50&&Math.abs(t)>1.5*Math.abs(n)&&c(a+(t<0?1:-1),!0,t<0?"next":"prev")}}),o.addEventListener("pointercancel",function(){i=r=null}),c(0,!1)}function c(i,r,c){var d=a;a=(i+e.length)%e.length,e.forEach(function(e){e.classList.remove("is-leaving")}),c&&o.setAttribute("data-dir",c),c&&d!==a&&(e[d].classList.add("is-leaving"),clearTimeout(s),s=setTimeout(function(){e[d].classList.remove("is-leaving")},320)),e.forEach(function(e,t){e.classList.toggle("is-active",t===a)}),Array.prototype.forEach.call(t.children,function(e,t){t===a?e.setAttribute("aria-current","true"):e.removeAttribute("aria-current")}),r&&(n.textContent=e[a].querySelector("h3").textContent+", photo "+(a+1)+" of "+e.length)}}(),function(){var e=document.querySelectorAll(".reveal");if("IntersectionObserver"in window){var t=new IntersectionObserver(function(e){e.forEach(function(e){e.isIntersecting&&(e.target.classList.add("in"),t.unobserve(e.target))})},{rootMargin:"0px 0px -10% 0px",threshold:.08});Array.prototype.forEach.call(e,function(e){t.observe(e)})}else Array.prototype.forEach.call(e,function(e){e.classList.add("in")})}(),Ye=m("bar"),Je=m("book"),Ye&&Je&&"IntersectionObserver"in window&&new IntersectionObserver(function(e){e.forEach(function(e){Ye.classList.toggle("is-away",e.isIntersecting)})},{threshold:.05}).observe(Je),function(){var e=document.documentElement,t=document.querySelectorAll(".theme-toggle"),n=document.querySelector('meta[name="theme-color"]'),o=window.matchMedia?window.matchMedia("(prefers-color-scheme: dark)"):null;function a(o){e.setAttribute("data-theme",o),n&&n.setAttribute("content","dark"===o?"#141020":"#FFFFFF"),Array.prototype.forEach.call(t,function(e){e.setAttribute("aria-label","dark"===o?"Switch to light mode":"Switch to dark mode")})}if(Array.prototype.forEach.call(t,function(t){t.addEventListener("click",function(){var t="dark"===e.getAttribute("data-theme")?"light":"dark";a(t);try{localStorage.setItem("theme",t)}catch(e){}})}),o){var i=function(e){(function(){try{var e=localStorage.getItem("theme");return"dark"===e||"light"===e?e:null}catch(e){return null}})()||a(e.matches?"dark":"light")};o.addEventListener?o.addEventListener("change",i):o.addListener&&o.addListener(i)}a("dark"===e.getAttribute("data-theme")?"dark":"light")}(),function(){var e,t,n,o,a,i=[{target:"days",title:"Pick a day",body:"These are the next days we are open. The clinic is closed on Sundays."},{target:"times",title:"Pick a time",body:"Choose the time that suits you. The dentist confirms it afterwards."},{target:"pickBook",title:"Go to the form",body:"This button lights up once you pick a time. It takes you to a short form with your day and time already filled in."}],r="tourSeen",s=null,c=null,d=null,l=0,u=null,h=0,f=0;function v(){if(s){var e=m(i[l].target);if(e){var t=e.getBoundingClientRect(),n=12;c.style.left=t.left-8+"px",c.style.top=t.top-8+"px",c.style.width=t.width+16+"px",c.style.height=t.height+16+"px";var o,a=window.innerWidth,r=window.innerHeight,u=d.offsetWidth,h=d.offsetHeight,f=r-(t.bottom+8)-n,v=t.top-8-n;o=f>=h+14?t.bottom+8+14:v>=h+14?t.top-8-14-h:Math.max(n,r-h-n),d.style.top=o+"px",d.style.left=Math.min(Math.max(n,t.left+t.width/2-u/2),Math.max(n,a-u-n))+"px"}}}function p(){h||(h=requestAnimationFrame(function(){h=0,v()}))}function g(r){l=Math.max(0,Math.min(i.length-1,r));var s=i[l],c=m(s.target);try{c.scrollIntoView({block:"center",behavior:"instant"})}catch(e){c.scrollIntoView()}e.textContent="Step "+(l+1)+" of "+i.length,t.textContent=s.title,n.textContent=s.body,o.hidden=0===l,a.textContent=l===i.length-1?"Got it":"Next",d.classList.remove("swap"),d.offsetWidth,d.classList.add("swap");var u=c.getBoundingClientRect(),h=d.offsetHeight,f=window.innerHeight,p=f-(u.bottom+8)-12,g=u.top-8-12;if(p<h+14&&g<h+14){var y=u.height+16+14+h;y<=f-24&&window.scrollBy(0,u.top-((f-y)/2+8))}v(),a.focus({preventScroll:!0})}function y(e){if("Escape"===e.key)return e.preventDefault(),void C();if("Tab"===e.key){var t=Array.prototype.filter.call(d.querySelectorAll("button"),function(e){return!e.hidden}),n=t[0],o=t[t.length-1];!e.shiftKey||document.activeElement!==n&&document.activeElement!==d?e.shiftKey||document.activeElement!==o||(e.preventDefault(),n.focus()):(e.preventDefault(),o.focus())}}function b(r){s||(w(),u=r||null,(s=document.createElement("div")).className="tour",s.setAttribute("role","dialog"),s.setAttribute("aria-modal","true"),s.setAttribute("aria-labelledby","tour-title"),s.setAttribute("aria-describedby","tour-body"),s.innerHTML='<div class="tour-spot" aria-hidden="true"></div><div class="tour-card" tabindex="-1"><div aria-live="polite"><p class="tour-step"></p><h3 id="tour-title"></h3><p class="tour-body" id="tour-body"></p></div><div class="tour-foot"><button type="button" class="tour-skip">Skip tour</button><span class="tour-nav"><button type="button" class="tour-back">Back</button><button type="button" class="btn tour-next">Next</button></span></div></div>',c=s.querySelector(".tour-spot"),d=s.querySelector(".tour-card"),e=s.querySelector(".tour-step"),t=s.querySelector("h3"),n=s.querySelector(".tour-body"),o=s.querySelector(".tour-back"),a=s.querySelector(".tour-next"),s.querySelector(".tour-skip").addEventListener("click",function(){C()}),o.addEventListener("click",function(){g(l-1)}),a.addEventListener("click",function(){l===i.length-1?C():g(l+1)}),s.addEventListener("keydown",y),document.body.appendChild(s),window.addEventListener("resize",p),window.addEventListener("scroll",p,{passive:!0}),g(0))}function C(){s&&(!function(){try{localStorage.setItem(r,"1")}catch(e){}}(),window.removeEventListener("resize",p),window.removeEventListener("scroll",p),s.parentNode.removeChild(s),s=null,u&&u.focus&&u.focus({preventScroll:!0}),u=null)}function w(){clearTimeout(f),["pointerdown","keydown","wheel","touchstart"].forEach(function(e){document.removeEventListener(e,w,!0)})}m("tourReplay").addEventListener("click",function(){b(this)}),!function(){try{return"1"===localStorage.getItem(r)}catch(e){return!1}}()&&!location.hash&&window.scrollY<200&&(["pointerdown","keydown","wheel","touchstart"].forEach(function(e){document.addEventListener(e,w,!0)}),f=setTimeout(function(){w(),"visible"===document.visibilityState&&b(null)},1800))}(),function e(){q.innerHTML="",A.forEach(function(o){var i=y(o),r=document.createElement("button");r.type="button",r.className="day",r.setAttribute("aria-pressed",o===S?"true":"false"),r.setAttribute("aria-label",n[i.getUTCDay()]+" "+i.getUTCDate()+" "+a[i.getUTCMonth()]),r.innerHTML='<span class="dn" aria-hidden="true">'+t[i.getUTCDay()]+'</span><span class="dd" aria-hidden="true">'+i.getUTCDate()+"</span>",r.addEventListener("click",function(){S=o,e(),I(!0);var t=q.querySelector('[aria-pressed="true"]');t&&t.focus({preventScroll:!0}),U("Showing times for "+k(o)+".")}),q.appendChild(r)})}(),I(!0,!0),P(),R.innerHTML="",l.forEach(function(e,t){var n=document.createElement("button");n.type="button",n.className="tab",n.id="tab-"+t,n.setAttribute("role","tab"),n.setAttribute("aria-controls","detail"),n.setAttribute("aria-selected",t===B?"true":"false"),n.tabIndex=t===B?0:-1,n.textContent=e.name,n.addEventListener("click",function(){j(t,!1)}),n.addEventListener("keydown",function(e){var n=l.length,o=null;"ArrowDown"===e.key||"ArrowRight"===e.key?o=(t+1)%n:"ArrowUp"===e.key||"ArrowLeft"===e.key?o=(t-1+n)%n:"Home"===e.key?o=0:"End"===e.key&&(o=n-1),null!==o&&(e.preventDefault(),j(o,!0))}),R.appendChild(n)}),F(),O(),document.fonts&&document.fonts.ready&&document.fonts.ready.then(O),m("status").textContent=function(){for(var e=v(),t=new Date(Date.UTC(e.y,e.m-1,e.d)),o=60*e.h+e.mi,a=Ze(t.getUTCDay()),i=0;i<a.length;i++)if(o>=a[i][0]&&o<a[i][1])return"Open now until "+C(a[i][1])+".";for(var r=0;r<8;r++)for(var s=p(t,r),c=Ze(s.getUTCDay()),d=0;d<c.length;d++){if(r>0||c[d][0]>o)return"Closed now. Opens "+(0===r?"today":1===r?"tomorrow":n[s.getUTCDay()])+" at "+C(c[d][0])+"."}return"See the hours below."}()}(),function(){var e=document.querySelector(".tile"),t=e&&e.querySelector("img");function n(){e.classList.add("no-photo")}t&&(t.addEventListener("error",n),t.complete&&0===t.naturalWidth&&t.getAttribute("src")&&n())}();
+(function () {
+  "use strict";
+
+
+  var TZ = "Asia/Manila";
+  var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function halfHours(fromMin, toMin) {
+    var out = [];
+    for (var m = fromMin; m < toMin; m += 30) out.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2));
+    return out;
+  }
+  var WEEK_SLOTS = halfHours(480, 1020);
+  var SAT_SLOTS = halfHours(540, 780);
+  var BOOKING_MIN = 40, BOOKING_DAYS = 60;
+  var busy = [];
+  function isTaken(dateStr, t) {
+    var s = Date.parse(dateStr + "T" + t + ":00+08:00");
+    if (!isFinite(s)) return false;
+    var e = s + BOOKING_MIN * 60000;
+    for (var i = 0; i < busy.length; i++) { if (s < busy[i].end && e > busy[i].start) return true; }
+    return false;
+  }
+
+  var SERVICES = [
+    { name: "Check-up and cleaning", img: "checkup.jpg",desc: "A full exam of your teeth and gums, scaling to remove plaque and tartar, and polishing. We look for cavities and gum problems early.", visit: "About 45 minutes", tip: "Tell us about any sensitivity or bleeding when you brush." },
+    { name: "Fillings", img: "filling.jpg", desc: "Tooth-coloured fillings repair cavities and chipped teeth. The tooth is numbed first, then cleaned and rebuilt in one visit.", visit: "45 to 60 minutes", tip: "Avoid chewing on the treated side until the numbness wears off." },
+    { name: "Tooth extraction", img: "tooth-extraction.jpeg", desc: "Removal of a tooth that is damaged, infected or crowded. We take an X-ray first and explain aftercare before you leave.", visit: "30 to 60 minutes", tip: "Tell us about blood thinners or other medicines you take." },
+    { name: "Root canal", img: "root-canal.jpg", desc: "Treatment for a tooth with a deep infection or severe pain. The inside of the tooth is cleaned and sealed. It often takes more than one visit.", visit: "60 to 90 minutes per visit", tip: "If you have swelling or severe pain, say so in your request." },
+    { name: "Braces and aligners", img: "braces.jpg", desc: "A consultation to check your bite, take photos and go through braces and aligner options, and what each involves.", visit: "About 30 minutes", tip: "Bring any earlier dental X-rays you have." },
+    { name: "Teeth whitening", img: "teeth-whitening.jpg", desc: "Professional whitening lifts stains from coffee, tea and age. We check your teeth and gums first to make sure it suits you.", visit: "About 60 minutes", tip: "Whitening works on natural teeth. It does not change crowns or fillings." },
+    { name: "Crowns and dentures", img: "crowns.jpg", desc: "Crowns protect a weakened tooth and dentures replace missing ones. We start with an exam and impressions, then fit them at later visits.", visit: "Planning visit of about 45 minutes", tip: "Fitting takes several visits, so book the planning visit first." },
+    { name: "Children’s dentistry", img: "children-dentistry.jpg", desc: "Gentle check-ups, cleanings and fluoride for children, with advice on brushing and diet. Short visits help children feel at ease.", visit: "About 30 minutes", tip: "A parent can stay with the child throughout." }
+  ];
+  var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
+  var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function manilaNow() {
+    var parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute };
+  }
+  function addDays(date, n) { return new Date(date.getTime() + n * 86400000); }
+  function ymd(date) { return date.toISOString().slice(0, 10); }
+  function fromYmd(s) { return new Date(s + "T00:00:00Z"); }
+  function fmtTime(t) {
+    var p = t.split(":"), h = +p[0], m = +p[1];
+    return (h % 12 || 12) + ":" + pad(m) + " " + (h >= 12 ? "PM" : "AM");
+  }
+  function fmtMin(min) { return fmtTime(pad(Math.floor(min / 60)) + ":" + pad(min % 60)); }
+  function slotsFor(dateStr) { return fromYmd(dateStr).getUTCDay() === 6 ? SAT_SLOTS : WEEK_SLOTS; }
+  function longDate(dateStr) {
+    var d = fromYmd(dateStr);
+    return DAY_FULL[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTH_FULL[d.getUTCMonth()] + " " + d.getUTCFullYear();
+  }
+  function shortDate(dateStr) {
+    var d = fromYmd(dateStr);
+    return DAY_SHORT[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTH_SHORT[d.getUTCMonth()];
+  }
+
+  var now = manilaNow();
+  var today = new Date(Date.UTC(now.y, now.m - 1, now.d));
+  var tomorrow = ymd(addDays(today, 1));
+
+  function openDays(count) {
+    var out = [], i = 1;
+    while (out.length < count) {
+      var d = addDays(today, i++);
+      if (d.getUTCDay() !== 0) out.push(ymd(d));
+    }
+    return out;
+  }
+
+  /* ---------- Hero time picker ---------- */
+  var days = openDays(6);
+  var activeDay = days[0];
+  var chosen = null;
+  var daysEl = $("days"), timesEl = $("times"), pickBtn = $("pickBook");
+
+  function renderDays() {
+    daysEl.innerHTML = "";
+    days.forEach(function (ds) {
+      var d = fromYmd(ds);
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "day";
+      b.setAttribute("aria-pressed", ds === activeDay ? "true" : "false");
+      b.setAttribute("aria-label", DAY_FULL[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTH_FULL[d.getUTCMonth()]);
+      b.innerHTML = '<span class="dn" aria-hidden="true">' + DAY_SHORT[d.getUTCDay()] + '</span><span class="dd" aria-hidden="true">' + d.getUTCDate() + "</span>";
+      b.addEventListener("click", function () {
+        activeDay = ds;
+        renderDays();
+        renderTimes(true);
+        /* the buttons were rebuilt, so put keyboard focus back on the chosen day */
+        var cur = daysEl.querySelector('[aria-pressed="true"]');
+        if (cur) cur.focus({ preventScroll: true });
+        announcePick("Showing times for " + longDate(ds) + ".");
+      });
+      daysEl.appendChild(b);
+    });
+  }
+  function renderTimes(animate, first, popTime) {
+    timesEl.classList.toggle("enter", !!animate);
+    timesEl.classList.toggle("first", !!first);
+    timesEl.innerHTML = "";
+    slotsFor(activeDay).forEach(function (t, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "slot";
+      b.style.setProperty("--i", i);
+      b.textContent = fmtTime(t);
+      if (isTaken(activeDay, t)) {
+        b.classList.add("taken");
+        b.disabled = true;
+        b.setAttribute("aria-label", fmtTime(t) + ", already taken");
+        b.setAttribute("aria-pressed", "false");
+        timesEl.appendChild(b);
+        return;
+      }
+      b.setAttribute("aria-pressed", chosen && chosen.date === activeDay && chosen.time === t ? "true" : "false");
+      if (popTime === t) b.classList.add("pop");
+      b.addEventListener("click", function () {
+        chosen = { date: activeDay, time: t };
+        renderTimes(false, false, t);
+        updatePickBtn(true);
+        var cur = timesEl.querySelector('[aria-pressed="true"]');
+        if (cur) cur.focus({ preventScroll: true });
+        announcePick("Selected " + longDate(activeDay) + " at " + fmtTime(t) + ".");
+      });
+      timesEl.appendChild(b);
+    });
+    var note = $("slotNote");
+    if (note) note.hidden = !slotsFor(activeDay).some(function (t) { return isTaken(activeDay, t); });
+  }
+  function updatePickBtn(bump) {
+    if (chosen) {
+      pickBtn.disabled = false;
+      pickBtn.textContent = "Book " + fmtTime(chosen.time) + ", " + shortDate(chosen.date);
+      if (bump) {
+        pickBtn.classList.remove("bump");
+        void pickBtn.offsetWidth;
+        pickBtn.classList.add("bump");
+      }
+    } else {
+      pickBtn.disabled = true;
+      pickBtn.textContent = "Choose a time";
+    }
+  }
+  function announcePick(msg) { $("pickLive").textContent = msg; }
+  function goToForm(focusName) {
+    $("book").scrollIntoView({ behavior: reduceQuery.matches ? "auto" : "smooth", block: "start" });
+    if (focusName) setTimeout(function () { $("last_name").focus({ preventScroll: true }); }, reduceQuery.matches ? 0 : 450);
+  }
+  pickBtn.addEventListener("click", function () {
+    if (!chosen) return;
+    dateEl.value = chosen.date;
+    buildTimeOptions(chosen.date);
+    timeEl.value = chosen.time;
+    check("date");
+    check("time");
+    showPrefill("Your day and time are filled in: " + shortDate(chosen.date) + " at " + fmtTime(chosen.time) + ". You can change them below.");
+    goToForm(true);
+  });
+
+  /* ---------- Services: tabs ---------- */
+  var tabsEl = $("tabs"), detailEl = $("detail");
+  var activeSvc = 0;
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    SERVICES.forEach(function (s, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab";
+      b.id = "tab-" + i;
+      b.setAttribute("role", "tab");
+      b.setAttribute("aria-controls", "detail");
+      b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
+      b.tabIndex = i === activeSvc ? 0 : -1;
+      b.textContent = s.name;
+      b.addEventListener("click", function () { selectSvc(i, false); });
+      b.addEventListener("keydown", function (e) {
+        var n = SERVICES.length, next = null;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") next = (i + 1) % n;
+        else if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = (i - 1 + n) % n;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = n - 1;
+        if (next !== null) { e.preventDefault(); selectSvc(next, true); }
+      });
+      tabsEl.appendChild(b);
+    });
+  }
+  function renderDetail() {
+    var s = SERVICES[activeSvc];
+    detailEl.setAttribute("aria-labelledby", "tab-" + activeSvc);
+    detailEl.classList.remove("fade");
+    void detailEl.offsetWidth;
+    detailEl.classList.add("fade");
+    detailEl.innerHTML =
+      '<div class="detail-grid">' +
+        '<figure class="detail-photo">' +
+          '<img src="images/' + s.img + '" alt="' + s.name + '" loading="lazy">' +
+        '</figure>' +
+        '<div class="detail-content">' +
+          '<h3>' + s.name + '</h3>' +
+          '<p class="desc">' + s.desc + '</p>' +
+          '<dl class="facts"><div><dt>Usual visit</dt><dd>' + s.visit + '</dd></div><div><dt>Good to know</dt><dd>' + s.tip + '</dd></div></dl>' +
+          '<button class="btn" type="button" id="svcBook">Book a visit</button>' +
+        '</div>' +
+      '</div>';
+
+    var fig = detailEl.querySelector(".detail-photo");
+    var img = fig.querySelector("img");
+    img.addEventListener("error", function() {
+      fig.classList.add("missing");
+    });
+    if (img.complete && img.naturalWidth === 0) {
+      fig.classList.add("missing");
+    }
+
+    $("svcBook").addEventListener("click", function () {
+      reasonEl.value = reasonFor(s.name);
+      check("reason");
+      showPrefill("The reason for your visit is set to " + (reasonEl.value || s.name) + ". You can change it below.");
+      goToForm(true);
+    });
+  }
+
+  /* Tabs are built once and updated in place. Rebuilding them reset the horizontal scroll on phones. */
+  function paintTabs() {
+    Array.prototype.forEach.call(tabsEl.children, function (b, i) {
+      b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
+      b.tabIndex = i === activeSvc ? 0 : -1;
+    });
+  }
+  /* On phones the tabs scroll sideways: keep the chosen one in view and fade the edge that hides more */
+  function updateTabFade() {
+    var max = tabsEl.scrollWidth - tabsEl.clientWidth;
+    var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
+    if (on && tabsEl.scrollLeft > 2) tabsEl.setAttribute("data-more-start", ""); else tabsEl.removeAttribute("data-more-start");
+    if (on && tabsEl.scrollLeft < max - 2) tabsEl.setAttribute("data-more-end", ""); else tabsEl.removeAttribute("data-more-end");
+  }
+  function keepTabInView(i) {
+    var b = tabsEl.children[i];
+    if (!b || getComputedStyle(tabsEl).flexDirection !== "row") return;
+    var target = b.offsetLeft - (tabsEl.clientWidth - b.offsetWidth) / 2;
+    if (tabsEl.scrollTo) tabsEl.scrollTo({ left: Math.max(0, target), behavior: reduceQuery.matches ? "auto" : "smooth" });
+    else tabsEl.scrollLeft = Math.max(0, target);
+  }
+  tabsEl.addEventListener("scroll", updateTabFade, { passive: true });
+  window.addEventListener("resize", updateTabFade);
+
+  function selectSvc(i, focus) {
+    activeSvc = i;
+    paintTabs();
+    renderDetail();
+    if (focus) $("tab-" + i).focus({ preventScroll: true });
+    keepTabInView(i);
+  }
+
+  /* ---------- Booking form ---------- */
+  var form = $("form"), lastEl = $("last_name"), firstEl = $("first_name"), middleEl = $("middle_name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
+
+  /* In page order, so the first error found is also the top-most one */
+  var FIELDS = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "notes", "consent"];
+  var NOTES_MAX = 1000;
+  var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var DATE_HINT = "Monday to Saturday. Closed on Sundays.";
+  var CALL_TEL = "+639285069896", CALL_TEXT = "+63 928 506 9896";
+  /* supabase/patch_booking.sql raises these keys. Each one points at the field to mark. */
+  var SERVER_FIELD = { consent_required: "consent", invalid_first_name: "first_name", invalid_last_name: "last_name", invalid_middle_name: "middle_name", invalid_phone: "phone", invalid_email: "email", invalid_reason: "reason", invalid_appointment_type: "reason", notes_too_long: "notes", invalid_time: "time", date_too_soon: "date" };
+  var DOMAIN_FIX = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmail.con": "gmail.com", "gmail.cmo": "gmail.com", "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "outlook.con": "outlook.com" };
+  var typed = {};          /* fields the visitor has used. Untouched fields are not flagged when they tab past. */
+  var lastCountStep = -1;
+
+  /* The visit types come from the database (appointment_types). If they cannot be loaded, the built-in list below is used,
+     so the form always works. A treatment's "Book" button picks the matching visit type by name. */
+  var SERVICE_TO_TYPE = {
+    "Check-up and cleaning": "Routine Checkup / Oral Exam", "Fillings": "Dental Filling", "Tooth extraction": "Tooth Extraction",
+    "Root canal": "Root Canal Therapy", "Braces and aligners": "Orthodontic Evaluation / Adjustment", "Teeth whitening": "Teeth Whitening",
+    "Crowns and dentures": "Crown or Bridge Fitting / Placement", "Children\u2019s dentistry": "Pediatric Dental Visit"
+  };
+  var typesLoaded = null;      /* [{ id, name }] once loaded */
+  function buildReasons(types) {
+    var keep = reasonEl.value;
+    reasonEl.innerHTML = '<option value="">Choose a reason</option>';
+    function add(text, typeId) {
+      var o = document.createElement("option");
+      o.value = text; o.textContent = text;
+      if (typeId) o.setAttribute("data-type-id", typeId);
+      reasonEl.appendChild(o);
+    }
+    if (types && types.length) {
+      types.forEach(function (t) { add(t.name, t.id); });
+      ["Not sure, I need advice", "Something else"].forEach(function (r) { add(r); });
+      var mapped = SERVICE_TO_TYPE[keep];            /* a treatment picked before the list arrived */
+      if (keep && !Array.prototype.some.call(reasonEl.options, function (o) { return o.value === keep; }) && mapped) keep = mapped;
+    } else {
+      SERVICES.map(function (s) { return s.name; }).concat(EXTRA_REASONS).forEach(function (r) { add(r); });
+    }
+    if (keep && Array.prototype.some.call(reasonEl.options, function (o) { return o.value === keep; })) reasonEl.value = keep;
+  }
+  function reasonFor(serviceName) {
+    var mapped = SERVICE_TO_TYPE[serviceName];
+    if (mapped && Array.prototype.some.call(reasonEl.options, function (o) { return o.value === mapped; })) return mapped;
+    return serviceName;
+  }
+  function buildTimeOptions(dateStr) {
+    var keep = timeEl.value;
+    timeEl.innerHTML = "";
+    if (!dateStr || fromYmd(dateStr).getUTCDay() === 0) {
+      timeEl.disabled = true;
+      timeEl.innerHTML = '<option value="">Choose a date first</option>';
+      return;
+    }
+    timeEl.disabled = false;
+    var first = document.createElement("option");
+    first.value = ""; first.textContent = "Choose a time";
+    timeEl.appendChild(first);
+    slotsFor(dateStr).forEach(function (t) {
+      var o = document.createElement("option");
+      o.value = t; o.textContent = fmtTime(t);
+      if (isTaken(dateStr, t)) { o.disabled = true; o.textContent += " (taken)"; }
+      timeEl.appendChild(o);
+    });
+    if (keep && slotsFor(dateStr).indexOf(keep) !== -1 && !isTaken(dateStr, keep)) timeEl.value = keep;
+  }
+  function setError(key, msg) {
+    var p = $(key + "-err");
+    if (!p) return;
+    p.textContent = msg;
+    var input = $(key);
+    if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
+  }
+  /* A field that checks out gets a green border and a tick next to its label */
+  function setValid(key, on) {
+    var el = $(key), field = el && el.closest ? el.closest(".field") : null;
+    if (field) field.classList.toggle("is-valid", !!on);
+  }
+  function fmtPhone(e164) { return "+63 " + e164.slice(3, 6) + " " + e164.slice(6, 9) + " " + e164.slice(9); }
+  function hoursFor(dateStr) { var w = windows(fromYmd(dateStr).getUTCDay())[0]; return w ? fmtMin(w[0]) + " to " + fmtMin(w[1]) : ""; }
+  function emailSuggestion() {
+    var v = emailEl.value.trim(), at = v.lastIndexOf("@");
+    if (at < 1 || !EMAIL_OK.test(v)) return "";
+    var fix = DOMAIN_FIX[v.slice(at + 1).toLowerCase()];
+    return fix ? v.slice(0, at + 1) + fix : "";
+  }
+
+  function normalizePhone(raw) {
+    var d = String(raw).replace(/\D/g, "");
+    if (/^63\d{10}$/.test(d)) return "+" + d;
+    if (/^0\d{10}$/.test(d)) return "+63" + d.slice(1);
+    if (/^9\d{9}$/.test(d)) return "+63" + d;
+    return null;
+  }
+  /* THE HAND-OFF POINT. Returns exactly what the form collected, already validated and cleaned:
+       last_name        string          "Santos"
+       first_name       string          "Maria"
+       middle_name      string | null   "Reyes", or null when left blank
+       phone_e164       string          "+639171234567"   (always +63 and 10 digits)
+       email            string | null   null when left blank
+       reason           string          the chosen treatment, or "Tooth pain or emergency" etc.
+       notes            string | null   free text from the patient
+       requested_start  string          ISO 8601 with Manila offset, "2026-11-09T10:30:00+08:00"
+       consent_given    boolean         always true (the form cannot be submitted without it)
+     Call this only after validate() returned no errors. booking-api.js turns it into the Supabase call. */
+  /* Trim and squash repeated spaces: "  Dela   Cruz " -> "Dela Cruz" */
+  function cleanName(s) { return String(s).replace(/\s+/g, " ").trim(); }
+  /* Letters (any language), spaces, and . ' - are allowed: "Ma. Teresa", "Dela Cruz", "O'Brien", "Jr." */
+  var NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;
+  function displayName(p) { return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "); }
+  function collectBooking() {
+    return {
+      last_name: cleanName(lastEl.value),
+      first_name: cleanName(firstEl.value),
+      middle_name: cleanName(middleEl.value) || null,
+      phone_e164: normalizePhone(phoneEl.value),
+      email: emailEl.value.trim() || null,
+      reason: reasonEl.value,
+      appointment_type_id: Number((reasonEl.options[reasonEl.selectedIndex] || {}).getAttribute ? reasonEl.options[reasonEl.selectedIndex].getAttribute("data-type-id") : 0) || null,
+      notes: notesEl.value.trim() || null,
+      requested_start: dateEl.value + "T" + timeEl.value + ":00+08:00",
+      consent_given: consentEl.checked
+    };
+  }
+  /* The message for one field, or "" when it is fine. Same wording whether it is checked on leaving the field or on submit. */
+  function fieldErr(k) {
+    var v;
+    switch (k) {
+      case "last_name":
+      case "first_name":
+        v = cleanName($(k).value);
+        if (!v) return "Enter your " + (k === "last_name" ? "last" : "first") + " name.";
+        if (!NAME_OK.test(v)) return "Use letters only. Spaces, periods, hyphens and apostrophes are fine.";
+        return "";
+      case "middle_name":
+        v = cleanName(middleEl.value);
+        return v && !NAME_OK.test(v) ? "Use letters only, or leave this blank." : "";
+      case "phone":
+        if (normalizePhone(phoneEl.value)) return "";
+        return phoneEl.value.replace(/\D/g, "") ? "That does not look like a Philippine mobile number. Try 0917 123 4567." : "Enter your mobile number, like 0917 123 4567.";
+      case "email":
+        v = emailEl.value.trim();
+        return v && !EMAIL_OK.test(v) ? "Check the email address. It should look like name@example.com." : "";
+      case "reason":
+        return reasonEl.value ? "" : "Choose a reason for your visit.";
+      case "date":
+        if (!dateEl.value) return "Choose a date.";
+        if (dateEl.value < tomorrow) return "Choose a date from tomorrow onward.";
+        if (dateEl.value > dateEl.max) return "Choose a date within the next " + BOOKING_DAYS + " days.";
+        if (fromYmd(dateEl.value).getUTCDay() === 0) return "The clinic is closed on Sundays. Choose Monday to Saturday.";
+        return "";
+      case "time":
+        if (!timeEl.value) return "Choose a time.";
+        if (dateEl.value && isTaken(dateEl.value, timeEl.value)) return "That time is already taken. Choose another.";
+        return "";
+      case "consent":
+        return consentEl.checked ? "" : "Tick the box to continue.";
+    }
+    return "";
+  }
+  function isEmpty(k) { var el = $(k); return k === "consent" ? !el.checked : !String(el.value).trim(); }
+
+  /* The small helper line under a field: how we read the phone number, an email typo fix, the hours for the chosen day */
+  function help(k) {
+    var p, n, fix;
+    if (k === "phone") {
+      p = $("phone-hint");
+      n = normalizePhone(phoneEl.value);
+      p.textContent = n ? "We will use " + fmtPhone(n) + "." : "";
+      p.classList.toggle("ok", !!n);
+    } else if (k === "email") {
+      p = $("email-hint");
+      p.textContent = "";
+      fix = emailSuggestion();
+      if (fix) {
+        p.appendChild(document.createTextNode("Did you mean "));
+        var strong = document.createElement("strong"); strong.textContent = fix;
+        p.appendChild(strong);
+        p.appendChild(document.createTextNode("? "));
+        var use = document.createElement("button"); use.type = "button"; use.textContent = "Use it";
+        use.addEventListener("click", function () { emailEl.value = fix; check("email"); emailEl.focus(); });
+        p.appendChild(use);
+      }
+    } else if (k === "date") {
+      p = $("date-hint");
+      var ok = dateEl.value && !fieldErr("date");
+      p.textContent = ok ? longDate(dateEl.value) + ": open " + hoursFor(dateEl.value) + "." : DATE_HINT;
+      p.classList.toggle("ok", !!ok);
+    }
+  }
+  /* Check one field, show or clear its message and tick, return the message */
+  function check(k) {
+    var msg = fieldErr(k);
+    setError(k, msg);
+    setValid(k, !msg && k !== "consent" && k !== "notes" && !isEmpty(k) && !(k === "email" && emailSuggestion()));
+    help(k);
+    return msg;
+  }
+  function updateCount() {
+    var n = notesEl.value.length, left = NOTES_MAX - n;
+    $("notes-count").textContent = n + " / " + NOTES_MAX;
+    $("notes-count").classList.toggle("warn", left <= 100);
+    /* the screen reader hears this only when the remaining count crosses 100, 50, 20 or 0, never on every key */
+    var step = left <= 0 ? 0 : left <= 20 ? 20 : left <= 50 ? 50 : left <= 100 ? 100 : -1;
+    if (step !== lastCountStep) {
+      lastCountStep = step;
+      $("notes-left").textContent = step < 0 ? "" : step === 0 ? "Character limit reached." : left + " characters left.";
+    }
+  }
+  function validate() {
+    var errs = {};
+    FIELDS.forEach(function (k) { var m = fieldErr(k); if (m) errs[k] = m; });
+    return errs;
+  }
+
+  function showPrefill(msg) { var p = $("prefill"); p.textContent = msg; p.hidden = false; }
+  function hidePrefill() { $("prefill").hidden = true; }
+  function clearFeedback() {
+    typed = {};
+    FIELDS.forEach(function (k) { setError(k, ""); setValid(k, false); });
+    $("phone-hint").textContent = ""; $("phone-hint").classList.remove("ok");
+    $("email-hint").textContent = "";
+    help("date");
+    updateCount();
+    $("form-err").textContent = "";
+    hidePrefill();
+  }
+
+  dateEl.min = tomorrow;
+  dateEl.max = ymd(addDays(today, BOOKING_DAYS));
+  buildReasons();
+  if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.listAppointmentTypes) {
+    window.ClinicAPI.listAppointmentTypes().then(function (types) { if (types.length) { typesLoaded = types; buildReasons(types); } });
+  }
+  buildTimeOptions("");
+  /* Load the taken times, then redraw the picker and the time list. If the chosen time turned out to be taken, clear it. */
+  if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.getBusySlots) {
+    window.ClinicAPI.getBusySlots(tomorrow, ymd(addDays(today, BOOKING_DAYS))).then(function (rows) {
+      if (!rows.length) return;
+      busy = rows;
+      if (chosen && isTaken(chosen.date, chosen.time)) { chosen = null; updatePickBtn(false); announcePick("That time was just taken. Please choose another."); }
+      renderTimes(false);
+      if (dateEl.value) { buildTimeOptions(dateEl.value); if (timeEl.value) check("time"); }
+    });
+  }
+  updateCount();
+  /* A new date rebuilds the time list, so the old time message no longer applies */
+  dateEl.addEventListener("change", function () {
+    buildTimeOptions(dateEl.value);
+    setError("time", "");
+    if (timeEl.value) check("time"); else setValid("time", false);
+  });
+  [dateEl, timeEl, reasonEl].forEach(function (el) { el.addEventListener("change", hidePrefill); });
+
+  FIELDS.forEach(function (k) {
+    var el = $(k);
+    var isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date";
+    el.addEventListener("input", function () {
+      $("form-err").textContent = "";
+      typed[k] = true;
+      if (k === "notes") updateCount();
+      if (isChoice) return;
+      if (el.getAttribute("aria-invalid") === "true") check(k);   /* a flagged field updates, and clears, as they fix it */
+      else { setValid(k, false); help(k); }                       /* otherwise wait until they leave the field */
+    });
+    el.addEventListener("change", function () { typed[k] = true; if (isChoice) check(k); });
+    el.addEventListener("blur", function () { if (typed[k] && k !== "notes") check(k); });
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var formErr = $("form-err");
+    formErr.textContent = "";
+    var bad = [];
+    FIELDS.forEach(function (k) { typed[k] = true; if (check(k)) bad.push(k); });
+    if (bad.length) {
+      formErr.textContent = bad.length === 1 ? "Please fix the field marked below." : "Please fix the " + bad.length + " fields marked below.";
+      $(bad[0]).focus();
+      return;
+    }
+
+    var payload = collectBooking();
+    var btn = $("submit");
+    function busy(on) {
+      btn.disabled = on;
+      btn.classList.toggle("is-busy", on);
+      btn.textContent = on ? "Sending request" : "Request appointment";
+      form.setAttribute("aria-busy", on ? "true" : "false");
+      $("form-status").textContent = on ? "Sending your request." : "";
+    }
+    function finish(sent, result) { busy(false); showDone(payload, sent, result); }
+    /* A message beside the button. The details stay in the form, and a phone number is there if nothing works. */
+    function showSendError(msg, callUs) {
+      formErr.textContent = msg;
+      if (callUs) {
+        formErr.appendChild(document.createTextNode(" Or call us on "));
+        var a = document.createElement("a"); a.href = "tel:" + CALL_TEL; a.textContent = CALL_TEXT;
+        formErr.appendChild(a);
+        formErr.appendChild(document.createTextNode("."));
+      }
+    }
+
+    /* No Supabase config yet: show the confirmation card as a preview and send nothing */
+    if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
+    if (navigator.onLine === false) { showSendError("You look offline. Reconnect and try again. Your details are still here.", true); return; }
+
+    busy(true);
+    window.ClinicAPI.submitBooking(payload)
+      .then(function (result) { finish(true, result); })
+      .catch(function (err) {
+        busy(false);
+        var key = err && err.body && err.body.message;
+        var field = SERVER_FIELD[key];
+        if (field && err.userMessage) {            /* the database refused one field: mark that field */
+          setValid(field, false);
+          setError(field, err.userMessage);
+          formErr.textContent = "Please fix the field marked below.";
+          $(field).focus();
+        } else if (err && err.userMessage) {
+          showSendError(err.userMessage, true);
+        } else {
+          showSendError("We could not send your request. Your details are still here, so you can try again.", true);
+        }
+      });
+  });
+
+  /* ---------- After sending: the tracking code ---------- */
+  var STORE_KEY = "siRequests";
+  var lastCode = null, lastDone = null, codeSaved = false;
+
+  /* Where the "Copy link" / Share link points: this page with ?track=CODE. Works from a server and from a local file. */
+  function trackLink(code) { return location.href.split(/[?#]/)[0] + "?track=" + encodeURIComponent(code) + "#track"; }
+  function whenText(iso) {
+    var m = manilaParts(iso);
+    return m ? longDate(m.ymd) + " at " + fmtTime(m.hm) : "";
+  }
+  function manilaParts(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return null;
+    var parts = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(d), o = {};
+    parts.forEach(function (x) { o[x.type] = x.value; });
+    return { ymd: o.year + "-" + o.month + "-" + o.day, hm: o.hour + ":" + o.minute };
+  }
+
+  /* Codes kept on this device, newest first. Browser storage can be blocked, so every use is wrapped. */
+  function readSaved() {
+    try { var v = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function writeSaved(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) { /* ignore */ } }
+  function rememberCode(code, info) {
+    var list = readSaved().filter(function (x) { return x.code !== code; });
+    var old = readSaved().filter(function (x) { return x.code === code; })[0] || {};
+    list.unshift({ code: code, when: (info && info.when) || old.when || "", visit: (info && info.visit) || old.visit || "" });
+    writeSaved(list);
+    renderSaved();
+  }
+  function forgetCode(code) { writeSaved(readSaved().filter(function (x) { return x.code !== code; })); renderSaved(); }
+
+  /* Copy text. Uses the clipboard when it is allowed, and an off-screen text box when it is not (older phones, local files). */
+  function copyText(text) {
+    function fallback() {
+      return new Promise(function (resolve, reject) {
+        var t = document.createElement("textarea");
+        t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0";
+        document.body.appendChild(t); t.select();
+        try { document.execCommand("copy") ? resolve() : reject(new Error("copy")); } catch (e) { reject(e); }
+        document.body.removeChild(t);
+      });
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) return navigator.clipboard.writeText(text).catch(fallback);
+    return fallback();
+  }
+
+  function markSaved(msg) {
+    codeSaved = true;
+    var st = $("code-state");
+    st.textContent = "✓ " + msg;
+    st.setAttribute("data-saved", "true");
+    $("code-card").classList.add("is-saved");
+    var again = $("again");
+    if (again.getAttribute("data-warned")) { again.removeAttribute("data-warned"); again.textContent = "Make another request"; }
+  }
+  /* A button says "Copied" for a moment, then goes back */
+  function flash(btn, text) {
+    var old = btn.getAttribute("data-label") || btn.textContent;
+    btn.setAttribute("data-label", old);
+    btn.textContent = text;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(function () { btn.textContent = old; }, 2200);
+  }
+  function noteText(code, p) {
+    return ["St. Isidore Dental Clinic", "Appointment request", "",
+      "Tracking code: " + code,
+      "Check your request: " + trackLink(code),
+      p ? "Time requested: " + longDate(p.requested_start.slice(0, 10)) + ", " + fmtTime(p.requested_start.slice(11, 16)) : "",
+      p ? "Reason: " + p.reason : "", "",
+      "Keep this code. You need it to check your request.",
+      "Questions? Call the clinic on " + CALL_TEXT + "."].filter(function (x, i, a) { return x !== "" || a[i - 1] !== ""; }).join("\r\n");
+  }
+  $("code-copy").addEventListener("click", function () {
+    var b = this;
+    copyText(lastCode).then(function () { flash(b, "Copied ✓"); markSaved("Code copied. Paste it into your notes or a message to yourself."); },
+      function () { $("code-state").textContent = "Could not copy. Please write the code down: " + lastCode; });
+  });
+  $("code-link").addEventListener("click", function () {
+    var b = this;
+    copyText(trackLink(lastCode)).then(function () { flash(b, "Copied ✓"); markSaved("Link copied. Paste it into a message to yourself. Opening it shows your request."); },
+      function () { $("code-state").textContent = "Could not copy the link. Please save the code instead: " + lastCode; });
+  });
+  $("code-file").addEventListener("click", function () {
+    var b = this;
+    try {
+      var blob = new Blob([noteText(lastCode, lastDone)], { type: "text/plain" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "St-Isidore-" + lastCode + ".txt";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      flash(b, "Saved ✓"); markSaved("Saved as a file in your downloads.");
+    } catch (e) { $("code-state").textContent = "Could not save a file. Please copy the code instead: " + lastCode; }
+  });
+  if (navigator.share) {
+    $("code-share").hidden = false;
+    $("code-share").addEventListener("click", function () {
+      navigator.share({ title: "My St. Isidore appointment request", text: "Tracking code: " + lastCode, url: trackLink(lastCode) })
+        .then(function () { markSaved("Shared. Keep that message."); }, function () { /* closed without sharing */ });
+    });
+  }
+
+  function showDone(p, sent, result) {
+    var list = $("done-list");
+    list.innerHTML = "";
+    [["Name", displayName(p)], ["Time requested", longDate(p.requested_start.slice(0, 10)) + ", " + fmtTime(p.requested_start.slice(11, 16))], ["Reason", p.reason], ["Mobile", p.phone_e164]].forEach(function (row) {
+      var wrap = document.createElement("div");
+      var dt = document.createElement("dt"); dt.textContent = row[0];
+      var dd = document.createElement("dd"); dd.textContent = row[1];
+      wrap.appendChild(dt); wrap.appendChild(dd);
+      list.appendChild(wrap);
+    });
+    var code = sent && result && result.code ? result.code : null;
+    lastCode = code; lastDone = p; codeSaved = false;
+    $("code-card").hidden = !code;
+    $("code-track").hidden = !code;
+    $("code-card").classList.remove("is-saved");
+    if (code) {
+      $("code-value").textContent = code;
+      var st = $("code-state");
+      st.textContent = "Not saved yet. Tap one of the buttons above."; st.setAttribute("data-saved", "false");
+      rememberCode(code, { when: p.requested_start, visit: p.reason });
+    }
+    var again = $("again"); again.removeAttribute("data-warned"); again.textContent = "Make another request";
+    $("done-what").textContent = code
+      ? "Dr. Tolentino reviews every request. Use your code to see if it is confirmed, or if he suggests another time."
+      : "Dr. Tolentino reviews every request.";
+    $("done-preview").hidden = sent;
+    hidePrefill();
+    form.hidden = true;
+    $("done").hidden = false;
+    $("done-h").focus();
+  }
+  $("again").addEventListener("click", function () {
+    var b = this;
+    /* A code that was never saved is easy to lose, so ask once before the form comes back */
+    if (lastCode && !codeSaved && !b.getAttribute("data-warned")) {
+      b.setAttribute("data-warned", "1"); b.textContent = "Continue without saving";
+      var st = $("code-state");
+      st.textContent = "You have not saved your code yet. Tap Copy code first. Your code is " + lastCode + ".";
+      st.setAttribute("data-saved", "warn");
+      $("code-card").scrollIntoView({ block: "center", behavior: reduceQuery.matches ? "auto" : "smooth" });
+      return;
+    }
+    form.reset();
+    buildTimeOptions("");
+    clearFeedback();
+    $("done").hidden = true;
+    form.hidden = false;
+    lastEl.focus();
+  });
+  $("code-track").addEventListener("click", function () { if (lastCode) { $("track-code").value = lastCode; lookup(lastCode, true); } });
+
+  /* ---------- Track a request with its code ---------- */
+  var trackForm = $("track-form"), trackInput = $("track-code"), trackBtn = $("track-btn"), trackErr = $("track-err"), trackOut = $("track-result");
+  /* Capitals and digits only, with the dash after four characters: "k7m2 9qxa" becomes "K7M2-9QXA" */
+  function formatCode(raw) {
+    var c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    return c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c;
+  }
+  trackInput.addEventListener("input", function () {
+    var v = formatCode(trackInput.value);
+    if (v !== trackInput.value) trackInput.value = v;
+    trackErr.textContent = "";
+  });
+  trackForm.addEventListener("submit", function (e) { e.preventDefault(); lookup(trackInput.value, true); });
+
+  var STATUS_INFO = {
+    pending: { label: "Waiting for approval", steps: ["Sent", "Dentist reviews", "Confirmed"], state: ["done", "current", "todo"] },
+    confirmed: { label: "Confirmed", steps: ["Sent", "Reviewed", "Confirmed"], state: ["done", "done", "done"] },
+    reschedule_suggested: { label: "Another time suggested", steps: ["Sent", "Reviewed", "New time suggested"], state: ["done", "done", "current"] },
+    rejected: { label: "Not approved", steps: ["Sent", "Reviewed", "Not approved"], state: ["done", "done", "stop"] },
+    cancelled: { label: "Cancelled", steps: ["Sent", "Reviewed", "Cancelled"], state: ["done", "done", "stop"] },
+    completed: { label: "Visit completed", steps: ["Sent", "Confirmed", "Visit completed"], state: ["done", "done", "done"] }
+  };
+  function addEl(parent, tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text != null) el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+  function callLine(parent, before) {
+    var p = addEl(parent, "p", "st-call", before + " ");
+    var a = document.createElement("a"); a.href = "tel:" + CALL_TEL; a.textContent = CALL_TEXT;
+    p.appendChild(a); p.appendChild(document.createTextNode("."));
+  }
+  function renderStatus(row) {
+    var info = STATUS_INFO[row.status] || { label: row.status, steps: [], state: [] };
+    trackOut.innerHTML = "";
+    trackOut.className = "status-card st-" + row.status;
+    var h = addEl(trackOut, "h3", "", "Request " + row.tracking_code);
+    h.id = "track-result-h";
+    addEl(trackOut, "p", "st-pill", info.label);
+
+    var msg = addEl(trackOut, "p", "st-msg");
+    var asked = whenText(row.requested_start);
+    if (row.status === "pending") msg.textContent = "Dr. Tolentino has not answered yet. Check again later. This page shows his answer as soon as it is in.";
+    else if (row.status === "confirmed") msg.textContent = "Your appointment is confirmed for " + whenText(row.confirmed_start || row.requested_start) + ".";
+    else if (row.status === "reschedule_suggested") msg.textContent = "Dr. Tolentino suggested another time: " + whenText(row.suggested_start) + ".";
+    else if (row.status === "rejected") msg.textContent = "Dr. Tolentino could not approve this request.";
+    else if (row.status === "cancelled") msg.textContent = "This request was cancelled.";
+    else if (row.status === "completed") msg.textContent = "This visit is done. Thank you for coming.";
+
+    if (info.steps.length) {
+      var ol = addEl(trackOut, "ol", "st-steps");
+      info.steps.forEach(function (label, i) {
+        var li = addEl(ol, "li", "is-" + info.state[i]);
+        li.appendChild(document.createTextNode(label));
+        addEl(li, "span", "sr", info.state[i] === "done" ? " (done)" : info.state[i] === "current" ? " (now)" : info.state[i] === "stop" ? " (stopped)" : " (next)");
+      });
+    }
+
+    var dl = addEl(trackOut, "dl", "st-facts");
+    function fact(k, v) { if (!v) return; var d = addEl(dl, "div"); addEl(d, "dt", "", k); addEl(d, "dd", "", v); }
+    fact("Visit", row.visit);
+    fact("You asked for", asked);
+    if (row.status === "confirmed" && row.confirmed_start) fact("Confirmed time", whenText(row.confirmed_start));
+    if (row.status === "reschedule_suggested" && row.suggested_start) fact("Suggested time", whenText(row.suggested_start));
+
+    if (row.decision_note) {
+      var note = addEl(trackOut, "div", "st-note");
+      addEl(note, "strong", "", "Message from the dentist");
+      addEl(note, "p", "", row.decision_note);
+    }
+    if (row.status === "reschedule_suggested") callLine(trackOut, "To accept this time or choose another, call us on");
+    if (row.status === "rejected") callLine(trackOut, "To find another time, call us on");
+    if (row.status === "pending") callLine(trackOut, "Need to change something? Call us on");
+
+    var acts = addEl(trackOut, "div", "st-actions");
+    var again = addEl(acts, "button", "btn ghost", "Check again"); again.type = "button";
+    again.addEventListener("click", function () { lookup(row.tracking_code, false); });
+    var n = manilaNow();
+    addEl(trackOut, "p", "st-fine", "Checked today at " + fmtTime(pad(n.h) + ":" + pad(n.mi)) + ".");
+
+    trackOut.hidden = false;
+  }
+  function trackFail(msg) {
+    trackOut.hidden = true;
+    trackErr.textContent = msg;
+    trackInput.setAttribute("aria-invalid", "true");
+  }
+  function lookup(raw, focusResult) {
+    var code = formatCode(raw);
+    trackInput.value = code;
+    trackInput.removeAttribute("aria-invalid");
+    trackErr.textContent = "";
+    if (code.replace("-", "").length < 8) { trackFail("Enter all 8 characters of your code, like K7M2-9QXA."); trackInput.focus(); return; }
+    if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { trackFail("Tracking works once the website is connected to the clinic. Please call us on " + CALL_TEXT + "."); return; }
+    if (navigator.onLine === false) { trackFail("You look offline. Reconnect and try again."); return; }
+    trackBtn.disabled = true; trackBtn.classList.add("is-busy"); trackBtn.textContent = "Checking";
+    window.ClinicAPI.getBookingStatus(code).then(function (row) {
+      if (!row) { trackFail("We could not find that code. Check each character, or call us on " + CALL_TEXT + "."); return; }
+      renderStatus(row);
+      rememberCode(row.tracking_code, { when: row.requested_start, visit: row.visit });
+      if (focusResult) trackOut.focus({ preventScroll: true });
+    }).catch(function () {
+      trackFail("We could not check your request right now. Please try again, or call us on " + CALL_TEXT + ".");
+    }).then(function () {
+      trackBtn.disabled = false; trackBtn.classList.remove("is-busy"); trackBtn.textContent = "Check status";
+    });
+  }
+
+  /* Codes kept on this device */
+  function renderSaved() {
+    var list = readSaved(), box = $("saved"), ul = $("saved-list");
+    ul.innerHTML = "";
+    box.hidden = !list.length;
+    list.forEach(function (item) {
+      var li = addEl(ul, "li");
+      var open = addEl(li, "button", "saved-open"); open.type = "button";
+      addEl(open, "strong", "", item.code);
+      var m = item.when ? manilaParts(item.when) : null;
+      addEl(open, "span", "", (item.visit ? item.visit + ". " : "") + (m ? shortDate(m.ymd) + ", " + fmtTime(m.hm) : ""));
+      open.addEventListener("click", function () { trackInput.value = item.code; lookup(item.code, true); });
+      var x = addEl(li, "button", "saved-x", "Remove"); x.type = "button";
+      x.setAttribute("aria-label", "Remove code " + item.code + " from this device");
+      x.addEventListener("click", function () { forgetCode(item.code); });
+    });
+  }
+  renderSaved();
+
+  /* A link like  yoursite/?track=K7M2-9QXA  opens straight to the request */
+  (function () {
+    var m = /[?&]track=([^&#]+)/.exec(location.search);
+    if (!m) return;
+    var code = formatCode(decodeURIComponent(m[1]));
+    if (code.replace("-", "").length < 8) return;
+    trackInput.value = code;
+    setTimeout(function () { lookup(code, false); }, 0);
+  })();
+
+  /* ---------- Open or closed, in Manila time ---------- */
+  function windows(dow) {
+    if (dow === 0) return [];
+    if (dow === 6) return [[540, 780]];   /* Saturday 9:00 AM to 1:00 PM */
+    return [[480, 1020]];                 /* Monday to Friday 8:00 AM to 5:00 PM */
+  }
+  function statusText() {
+    var n = manilaNow();
+    var base = new Date(Date.UTC(n.y, n.m - 1, n.d));
+    var nowMin = n.h * 60 + n.mi;
+    var tw = windows(base.getUTCDay());
+    for (var i = 0; i < tw.length; i++) {
+      if (nowMin >= tw[i][0] && nowMin < tw[i][1]) return "Open now until " + fmtMin(tw[i][1]) + ".";
+    }
+    for (var off = 0; off < 8; off++) {
+      var day = addDays(base, off);
+      var ws = windows(day.getUTCDay());
+      for (var j = 0; j < ws.length; j++) {
+        if (off > 0 || ws[j][0] > nowMin) {
+          var when = off === 0 ? "today" : off === 1 ? "tomorrow" : DAY_FULL[day.getUTCDay()];
+          return "Closed now. Opens " + when + " at " + fmtMin(ws[j][0]) + ".";
+        }
+      }
+    }
+    return "See the hours below.";
+  }
+
+  /* ---------- Clinic showcase ---------- */
+  (function () {
+    var slides = Array.prototype.slice.call(document.querySelectorAll("#stage .slide"));
+    if (!slides.length) return;
+    var dotsEl = $("dots"), live = $("showLive"), stage = $("stage");
+    var current = 0, startX = null, startY = null, leaveTimer = null;
+
+    /* A slide whose photo file is missing shows a labelled placeholder instead of a broken image */
+    slides.forEach(function (slide) {
+      var fig = slide.querySelector(".photo");
+      var img = fig.querySelector("img");
+      function missing() { fig.classList.add("missing"); }
+      img.addEventListener("error", missing);
+      if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) missing();
+    });
+
+    slides.forEach(function (slide, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "dot";
+      b.setAttribute("aria-label", "Show " + slide.querySelector("h3").textContent);
+      b.addEventListener("click", function () { go(i, true, i > current ? "next" : "prev"); });
+      dotsEl.appendChild(b);
+    });
+
+    /* dir is "next" or "prev" for moves the visitor made. The first call passes none, so nothing animates on load. */
+    function go(i, announce, dir) {
+      var previous = current;
+      current = (i + slides.length) % slides.length;
+      slides.forEach(function (slide) { slide.classList.remove("is-leaving"); });
+      if (dir) stage.setAttribute("data-dir", dir);
+      if (dir && previous !== current) {
+        slides[previous].classList.add("is-leaving");
+        clearTimeout(leaveTimer);
+        leaveTimer = setTimeout(function () { slides[previous].classList.remove("is-leaving"); }, 320);
+      }
+      slides.forEach(function (slide, k) { slide.classList.toggle("is-active", k === current); });
+      Array.prototype.forEach.call(dotsEl.children, function (dot, k) {
+        if (k === current) dot.setAttribute("aria-current", "true"); else dot.removeAttribute("aria-current");
+      });
+      if (announce) {
+        live.textContent = slides[current].querySelector("h3").textContent + ", photo " + (current + 1) + " of " + slides.length;
+      }
+    }
+
+    $("showPrev").addEventListener("click", function () { go(current - 1, true, "prev"); });
+    $("showNext").addEventListener("click", function () { go(current + 1, true, "next"); });
+    $("show").addEventListener("keydown", function (e) {
+      if (e.key === "ArrowLeft") { e.preventDefault(); go(current - 1, true, "prev"); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
+    });
+
+    /* Swipe on touch screens */
+    stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
+    stage.addEventListener("pointerup", function (e) {
+      if (startX === null) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      startX = startY = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(current + (dx < 0 ? 1 : -1), true, dx < 0 ? "next" : "prev");
+    });
+    stage.addEventListener("pointercancel", function () { startX = startY = null; });
+
+    go(0, false);
+  })();
+
+  /* ---------- Scroll reveals ----------
+     Four large blocks ease into place the first time they come into view.
+     They start partly visible (see .reveal in the CSS), so nothing is ever hidden outright. */
+  (function () {
+    var blocks = document.querySelectorAll(".reveal");
+    if (!("IntersectionObserver" in window)) {
+      Array.prototype.forEach.call(blocks, function (el) { el.classList.add("in"); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+    Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
+  })();
+
+  /* ---------- Phone bottom bar: step aside while the booking form is on screen ---------- */
+  (function () {
+    var bar = $("bar"), book = $("book");
+    if (!bar || !book || !("IntersectionObserver" in window)) return;
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { bar.classList.toggle("is-away", entry.isIntersecting); });
+    }, { threshold: 0.05 }).observe(book);
+  })();
+
+  /* ---------- Dark mode ----------
+     index.html sets <html data-theme> before paint. Here we wire the toggle buttons, remember the choice,
+     and follow the system setting until the visitor has chosen. */
+  (function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll(".theme-toggle");
+    var meta = document.querySelector('meta[name="theme-color"]');
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    function saved() { try { var t = localStorage.getItem("theme"); return t === "dark" || t === "light" ? t : null; } catch (e) { return null; } }
+    function apply(theme) {
+      root.setAttribute("data-theme", theme);
+      if (meta) meta.setAttribute("content", theme === "dark" ? "#141020" : "#FFFFFF");
+      /* the label names what a tap will do */
+      Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); });
+    }
+    Array.prototype.forEach.call(buttons, function (b) {
+      b.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        apply(next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+      });
+    });
+    if (mq) {
+      var onSystem = function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); };
+      if (mq.addEventListener) mq.addEventListener("change", onSystem); else if (mq.addListener) mq.addListener(onSystem);
+    }
+    apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  })();
+
+  /* ---------- First-visit tour ----------
+     Three steps that point at the appointment picker: the day, the time, the Book button.
+     It starts once on a first visit, can be skipped at any step (Skip tour, or Esc), and is remembered.
+     The "How does booking work?" link under the picker plays it again. */
+  (function () {
+    var STEPS = [
+      { target: "days", title: "Pick a day", body: "These are the next days we are open. The clinic is closed on Sundays." },
+      { target: "times", title: "Pick a time", body: "Choose the time that suits you. The dentist confirms it afterwards." },
+      { target: "pickBook", title: "Go to the form", body: "This button lights up once you pick a time. It takes you to a short form with your day and time already filled in." }
+    ];
+    var KEY = "tourSeen";
+    var root = null, spot = null, card = null, elStep, elTitle, elBody, btnBack, btnNext, btnSkip;
+    var idx = 0, opener = null, raf = 0, autoTimer = 0;
+
+    function seen() { try { return localStorage.getItem(KEY) === "1"; } catch (e) { return false; } }
+    function remember() { try { localStorage.setItem(KEY, "1"); } catch (e) {} }
+
+    function build() {
+      root = document.createElement("div");
+      root.className = "tour";
+      root.setAttribute("role", "dialog");
+      root.setAttribute("aria-modal", "true");
+      root.setAttribute("aria-labelledby", "tour-title");
+      root.setAttribute("aria-describedby", "tour-body");
+      root.innerHTML =
+        '<div class="tour-spot" aria-hidden="true"></div>' +
+        '<div class="tour-card" tabindex="-1">' +
+          '<div aria-live="polite">' +
+            '<p class="tour-step"></p>' +
+            '<h3 id="tour-title"></h3>' +
+            '<p class="tour-body" id="tour-body"></p>' +
+          '</div>' +
+          '<div class="tour-foot">' +
+            '<button type="button" class="tour-skip">Skip tour</button>' +
+            '<span class="tour-nav"><button type="button" class="tour-back">Back</button><button type="button" class="btn tour-next">Next</button></span>' +
+          '</div>' +
+        '</div>';
+      spot = root.querySelector(".tour-spot");
+      card = root.querySelector(".tour-card");
+      elStep = root.querySelector(".tour-step");
+      elTitle = root.querySelector("h3");
+      elBody = root.querySelector(".tour-body");
+      btnBack = root.querySelector(".tour-back");
+      btnNext = root.querySelector(".tour-next");
+      btnSkip = root.querySelector(".tour-skip");
+      btnSkip.addEventListener("click", function () { close(); });
+      btnBack.addEventListener("click", function () { show(idx - 1); });
+      btnNext.addEventListener("click", function () { if (idx === STEPS.length - 1) close(); else show(idx + 1); });
+      root.addEventListener("keydown", onKey);
+      document.body.appendChild(root);
+    }
+
+    /* Put the spotlight on the target and the card beside it, inside the screen */
+    function place() {
+      if (!root) return;
+      var el = $(STEPS[idx].target);
+      if (!el) return;
+      var r = el.getBoundingClientRect(), pad = 8, gap = 14, m = 12;
+      spot.style.left = (r.left - pad) + "px";
+      spot.style.top = (r.top - pad) + "px";
+      spot.style.width = (r.width + pad * 2) + "px";
+      spot.style.height = (r.height + pad * 2) + "px";
+      var vw = window.innerWidth, vh = window.innerHeight, cw = card.offsetWidth, ch = card.offsetHeight;
+      var below = vh - (r.bottom + pad) - m, above = r.top - pad - m, top;
+      if (below >= ch + gap) top = r.bottom + pad + gap;
+      else if (above >= ch + gap) top = r.top - pad - gap - ch;
+      else top = Math.max(m, vh - ch - m);                       /* no room either side: sit at the bottom of the screen */
+      card.style.top = top + "px";
+      card.style.left = Math.min(Math.max(m, r.left + r.width / 2 - cw / 2), Math.max(m, vw - cw - m)) + "px";
+    }
+    function schedulePlace() { if (!raf) raf = requestAnimationFrame(function () { raf = 0; place(); }); }
+
+    function show(i) {
+      idx = Math.max(0, Math.min(STEPS.length - 1, i));
+      var step = STEPS[idx], el = $(step.target);
+      /* jump (never glide) so the spotlight is measured on the final position */
+      try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); }
+      elStep.textContent = "Step " + (idx + 1) + " of " + STEPS.length;
+      elTitle.textContent = step.title;
+      elBody.textContent = step.body;
+      btnBack.hidden = idx === 0;
+      btnNext.textContent = idx === STEPS.length - 1 ? "Got it" : "Next";
+      card.classList.remove("swap");
+      void card.offsetWidth;
+      card.classList.add("swap");
+      /* A tall highlight (the time grid on a phone) centred on screen leaves no room for the card on either side.
+         If the highlight and the card fit on screen together, centre the pair instead. */
+      var r0 = el.getBoundingClientRect(), pad0 = 8, gap0 = 14, m0 = 12, ch0 = card.offsetHeight, vh0 = window.innerHeight;
+      var below0 = vh0 - (r0.bottom + pad0) - m0, above0 = r0.top - pad0 - m0;
+      if (below0 < ch0 + gap0 && above0 < ch0 + gap0) {
+        var group = r0.height + pad0 * 2 + gap0 + ch0;
+        if (group <= vh0 - m0 * 2) window.scrollBy(0, r0.top - ((vh0 - group) / 2 + pad0));
+      }
+      place();
+      btnNext.focus({ preventScroll: true });
+    }
+
+    /* Tab stays inside the card, Escape skips */
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); close(); return; }
+      if (e.key !== "Tab") return;
+      var f = Array.prototype.filter.call(card.querySelectorAll("button"), function (b) { return !b.hidden; });
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === card)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+
+    function start(from) {
+      if (root) return;
+      cancelAuto();
+      opener = from || null;
+      build();
+      window.addEventListener("resize", schedulePlace);
+      window.addEventListener("scroll", schedulePlace, { passive: true });
+      show(0);
+    }
+    function close() {
+      if (!root) return;
+      remember();
+      window.removeEventListener("resize", schedulePlace);
+      window.removeEventListener("scroll", schedulePlace);
+      root.parentNode.removeChild(root);
+      root = null;
+      if (opener && opener.focus) opener.focus({ preventScroll: true });
+      opener = null;
+    }
+
+    /* First visit: start once the hero has settled, unless they are already doing something */
+    function cancelAuto() {
+      clearTimeout(autoTimer);
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.removeEventListener(t, cancelAuto, true); });
+    }
+    $("tourReplay").addEventListener("click", function () { start(this); });
+    if (!seen() && !location.hash && window.scrollY < 200) {
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.addEventListener(t, cancelAuto, true); });
+      autoTimer = setTimeout(function () { cancelAuto(); if (document.visibilityState === "visible") start(null); }, 1800);
+    }
+  })();
+
+  /* ---------- Init ---------- */
+  renderDays();
+  renderTimes(true, true);
+  updatePickBtn();
+  renderTabs();
+  renderDetail();
+  updateTabFade();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabFade);
+  $("status").textContent = statusText();
+})();
+
+/* Dentist portrait: if images/dr-nick.jpg is missing, the monogram tile shows instead */
+(function() {
+  var tile = document.querySelector(".tile");
+  var img = tile && tile.querySelector("img");
+  if (!img) return;
+  function missing() { tile.classList.add("no-photo"); }
+  img.addEventListener("error", missing);
+  if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) missing();
+})();
