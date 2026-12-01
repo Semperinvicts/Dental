@@ -1,10 +1,10 @@
 (function () {
   "use strict";
   var CONFIG = {
-    SUPABASE_URL: "https://awiywuejsmxcmpiapwpt.supabase.co",
-    SUPABASE_ANON_KEY: "sb_publishable_yY-AeByLTTsBJ9M4xJrM5A_I1ofr6VP",   // the publishable key (starts with sb_publishable_). Never the secret key.
+    SUPABASE_URL: "https://vyshkwpijnilyipgwzzj.supabase.co",
+    SUPABASE_ANON_KEY: "sb_publishable_nPVOHvNDHf54wGqV3bKcGA_Q5RcN73V",  
     RPC_NAME: "submit_booking",
-
+    EDGE_FUNCTION_URL: "",
     TIMEOUT_MS: 15000
   };
   var FRIENDLY = {
@@ -19,8 +19,7 @@
     notes_too_long: "Your note is too long. Please shorten it.",
     invalid_time: "That time is outside clinic hours. Please choose another.",
     date_too_soon: "Please choose a date from tomorrow onward.",
-    too_many_pending: "You already have several pending requests. Please wait for the clinic to reply, or call us.",
-    busy_try_later: "We are getting a lot of requests right now. Please try again in a few minutes, or call us."
+    too_many_pending: "You already have several pending requests. Please wait for the clinic to reply, or call us."
   };
 
   function trimSlash(s) { return String(s).replace(/\/+$/, ""); }
@@ -28,7 +27,6 @@
   function isConfigured() {
     return !!((CONFIG.EDGE_FUNCTION_URL) || (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY));
   }
-
   function toRpcArgs(p) {
     return {
       p_first_name: p.first_name,
@@ -52,7 +50,7 @@
 
   function fail(message, userMessage, extra) {
     var e = new Error(message);
-    e.userMessage = userMessage || null;   /* script.js shows this text when it is set */
+    e.userMessage = userMessage || null;
     if (extra) { for (var k in extra) e[k] = extra[k]; }
     return e;
   }
@@ -73,6 +71,7 @@
           var body = null;
           try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
           if (!res.ok) {
+            /* PostgREST error shape: { code, message, details, hint }. Log it for the developer. */
             if (window.console) console.error(name + " failed", res.status, body || text);
             var key = body && typeof body.message === "string" ? body.message : "";
             throw fail("HTTP " + res.status + (key ? " " + key : ""), FRIENDLY[key], { status: res.status, body: body });
@@ -83,6 +82,7 @@
       .then(function (r) { if (timer) clearTimeout(timer); return r; },
             function (e) { if (timer) clearTimeout(timer); throw e; });
   }
+
   function submitBooking(payload) {
     if (!isConfigured()) return Promise.reject(fail("ClinicAPI is not configured"));
     var p = CONFIG.EDGE_FUNCTION_URL
@@ -93,11 +93,13 @@
       return { id: (body && body.id) || null, code: (body && body.code) || null };
     });
   }
+
   function listAppointmentTypes() {
     if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.resolve([]);
     return rpc("list_appointment_types", {}).then(function (rows) { return Array.isArray(rows) ? rows : []; })
       .catch(function () { return []; });
   }
+
   function getBookingStatus(code) {
     if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.reject(fail("ClinicAPI is not configured"));
     return rpc("get_booking_status", { p_code: code }).then(function (rows) {

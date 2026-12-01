@@ -6,11 +6,19 @@
   <title>St. Isidore Dental Clinic</title>
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#FFFFFF">
-  <script src="theme.js"></script>
+  
+  <script>
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
   <meta name="description" content="Independent dental clinic. Choose a time and request an appointment online.">
-  <link rel="preload" href="fonts/figtree-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/figtree-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/poppins-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Poppins:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="styles.css">
   <link rel="icon" type="image/png" href="images/clinic-logo.png">
 </head>
@@ -35,7 +43,7 @@
     <div class="wrap hero-grid">
       <div>
         <h1>
-          <span class="line"><span>Welcome to St. Isidore Dental Clinic!</span></span>
+          <span class="line"><span style="--n:0">Welcome to St. Isidore Dental Clinic!</span></span>
         </h1>
         <p class="lead">...where you can discover the confidence of a healthy, radiant smile.</p>
         <div class="actions">
@@ -52,7 +60,7 @@
         <div class="times enter" id="times" role="group" aria-label="Time"></div>
         <p class="slot-note" id="slotNote" hidden>Greyed-out times are already booked.</p>
         <button class="btn" id="pickBook" type="button" disabled>Choose a time</button>
-        <!-- <p class="note">The dentist reviews every request before it is confirmed.</p> -->
+        
         <button class="tour-link" id="tourReplay" type="button">How does booking work?</button>
         <p class="sr" id="pickLive" aria-live="polite"></p>
       </aside>
@@ -75,12 +83,12 @@
       <h2 id="clinic-h">Inside the clinic</h2>
       <p class="intro">Take a peek at the clinic before you visit.</p>
 
-      <!-- Photos go in an images/ folder next to this file. Until a file exists, its slide shows a labelled placeholder. -->
+      
       <div class="show reveal" id="show" role="region" aria-roledescription="carousel" aria-label="Photos of the clinic">
         <button class="arrow prev" id="showPrev" type="button" aria-label="Previous photo"></button>
 
         <div class="stage" id="stage">
-          <div class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
+          <article class="slide is-active" role="group" aria-roledescription="slide" aria-label="1 of 4">
             <figure class="photo" data-file="images/reception.jpg">
               <img src="images/reception.jpg" alt="The reception desk and waiting area" width="1200" height="900" loading="lazy">
             </figure>
@@ -88,9 +96,9 @@
               <h3>Reception and waiting area</h3>
               <p>Check in here and tell us if your health or medicines have changed since your last visit.</p>
             </div>
-          </div>
+          </article>
 
-          <div class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="2 of 4">
             <figure class="photo" data-file="images/treatment-room.jpg">
               <img src="images/treatment-room.jpg" alt="The treatment room with the dental chair" width="1200" height="900" loading="lazy">
             </figure>
@@ -98,9 +106,9 @@
               <h3>Treatment room</h3>
               <p>The chair, light and instruments are ready before you sit down, and the dentist explains each step before starting.</p>
             </div>
-          </div>
+          </article>
 
-          <div class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="3 of 4">
             <figure class="photo" data-file="images/sterilization.jpg">
               <img src="images/sterilization.jpg" alt="The instrument sterilization area" width="1200" height="900" loading="lazy">
             </figure>
@@ -108,9 +116,9 @@
               <h3>Sterilization area</h3>
               <p>Instruments are cleaned, packed and sterilized between patients. Single-use items are thrown away after each visit.</p>
             </div>
-          </div>
+          </article>
 
-          <div class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
+          <article class="slide" role="group" aria-roledescription="slide" aria-label="4 of 4">
             <figure class="photo" data-file="images/xray.jpg">
               <img src="images/xray.jpg" alt="The in-clinic dental X-ray station" width="1200" height="900" loading="lazy">
             </figure>
@@ -118,7 +126,7 @@
               <h3>X-ray station</h3>
               <p>Dental X-rays are taken in the clinic when needed, and the dentist goes through the image with you.</p>
             </div>
-          </div>
+          </article>
         </div>
 
         <button class="arrow next" id="showNext" type="button" aria-label="Next photo"></button>
@@ -151,10 +159,10 @@
         <h2 id="book-h">Request an appointment</h2>
         <p class="intro">Tell us what you need and when. You get a short code to check on your request any time. No account needed.</p>
 
-        <!-- Filled by script.js when the visitor arrives from the time picker or a treatment, so they can see what was carried over -->
+        
         <p class="prefill" id="prefill" role="status" hidden></p>
 
-        <form id="form" method="post" action="/" novalidate>
+        <form id="form" novalidate>
           <div class="field">
             <label for="last_name">Last name</label>
             <input id="last_name" name="last_name" type="text" autocomplete="family-name" autocapitalize="words" maxlength="60" aria-describedby="last_name-err">
@@ -166,7 +174,7 @@
             <p class="err" id="first_name-err"></p>
           </div>
           <div class="field">
-            <label for="middle_name">Middle name</label>
+            <label for="middle_name">Middle name, optional</label>
             <input id="middle_name" name="middle_name" type="text" autocomplete="additional-name" autocapitalize="words" maxlength="60" aria-describedby="middle_name-err">
             <p class="err" id="middle_name-err"></p>
           </div>
@@ -177,7 +185,7 @@
             <p class="err" id="phone-err"></p>
           </div>
           <div class="field">
-            <label for="email">Email, optional</label>
+            <label for="email">Email</label>
             <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email-hint email-err">
             <p class="hint" id="email-hint"></p>
             <p class="err" id="email-err"></p>
@@ -227,7 +235,7 @@
           <h3 id="done-h" tabindex="-1">Request received</h3>
           <dl id="done-list"></dl>
 
-          <!-- Shown only when the request really reached the clinic. script.js fills the code in. -->
+          
           <div class="code-card" id="code-card" hidden>
             <p class="code-label">Your tracking code</p>
             <p class="code" id="code-value"></p>
@@ -252,7 +260,7 @@
       </div>
 
       <div>
-        <h2 class="h-sm">What happens next</h2>
+        <h2 style="font-size:1.6rem">What happens next</h2>
         <ol class="steps">
           <li><div><strong>Send your request</strong><span>Share the reason for your visit and when you’d like to come in.</span></div></li>
           <li><div><strong>The dentist reviews it</strong><span>Dr. Tolentino approves it, or suggests another time that works.</span></div></li>
@@ -268,7 +276,7 @@
       <div>
         <h2 id="track-h">Track your request</h2>
         <p class="intro">Enter the code you got when you booked. No account needed.</p>
-        <form id="track-form" method="post" action="/" novalidate>
+        <form id="track-form" novalidate>
           <div class="field">
             <label for="track-code">Tracking code</label>
             <input id="track-code" name="track-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="9" placeholder="K7M2-9QXA" aria-describedby="track-hint track-err">
@@ -284,7 +292,7 @@
       </div>
       <div>
         <div class="status-card" id="track-result" hidden tabindex="-1" aria-live="polite"></div>
-        <p class="track-help" id="track-help">Lost your code? Call us on <a href="tel:+639285069896">+63 928 506 9896</a>.</p>
+        <p class="track-help" id="track-help">Lost your code? Call us on <a href="tel:+639285069896">+63 917 823 8460</a>.</p>
       </div>
     </div>
   </section>
@@ -306,7 +314,7 @@
           <div><dt>Address</dt><dd>13 - A Sto. Tomas Street, Brgy. Don Manuel 1113, Quezon City, Philippines</dd></div>
           <div><dt>Social Media</dt><dd><a href="https://www.facebook.com/profile.php?id=100063905055853"> Facebook</a></dd></div>
           <div><dt>Email</dt><dd><a href="mailto:nickdmd07@yahoo.com">nickdmd07@yahoo.com</a></dd></div>
-          <div><dt>Phone Number</dt><dd>+63 928 506 9896<br>+63 917 823 8460</dd></div>
+          <div><dt>Phone Number</dt><dd>+63 917 823 8460<br>+63 928 506 9896</dd></div>
         </dl>
       </div>
     </div>
@@ -320,14 +328,14 @@
   </div>
 </footer>
 
-<!-- Phones only (see .bar in styles.css): the header is hidden there, so Call, Book and the theme switch stay one tap away. Call and the theme switch are matching side buttons; Book sits in the middle. -->
+
 <div class="bar" id="bar" role="region" aria-label="Quick actions">
   <a class="bar-item" href="tel:+639285069896" aria-label="Call the clinic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>Call</span></a>
   <a class="btn" href="#book">Book a visit</a>
   <button class="theme-toggle bar-item" type="button" aria-label="Switch to dark mode"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="i-moon"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.7 6.7 0 0 0 9.8 9.8z"/></g><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg><span class="lbl-dark">Dark</span><span class="lbl-light">Light</span></button>
 </div>
 
-<!-- booking-api.js is the ONLY file that talks to Supabase. Fill in its CONFIG block. -->
+
 <script src="booking-api.js"></script>
 <script src="script.js"></script>
 </body>

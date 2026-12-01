@@ -1,40 +1,31 @@
-/* font-display: optional keeps the layout from shifting when a font arrives late (CLS 0). Fonts are served from this site (no third-party requests), Latin subset, SIL Open Font License (see fonts/OFL-*.txt) */
-@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: optional; src: url("fonts/figtree-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Figtree"; font-style: normal; font-weight: 500; font-display: optional; src: url("fonts/figtree-latin-500-normal.woff2") format("woff2"); }
-@font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: optional; src: url("fonts/figtree-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Figtree"; font-style: normal; font-weight: 700; font-display: optional; src: url("fonts/figtree-latin-700-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 400; font-display: optional; src: url("fonts/poppins-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 600; font-display: optional; src: url("fonts/poppins-latin-600-normal.woff2") format("woff2"); }
-@font-face { font-family: "Poppins"; font-style: normal; font-weight: 700; font-display: optional; src: url("fonts/poppins-latin-700-normal.woff2") format("woff2"); }
 
-/* Base reset (the page is standalone, so it carries its own) */
 :root { color-scheme: light; }
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
 
-/* Layout: asymmetric split hero whose right side is a working time picker; master-detail services; split dentist profile; form beside a short process list; hours band. */
+
 :root {
-  --bg: #FFFFFF;            /* page and nav: white */
-  --surface: #fdfae9;       /* lavender cards and tinted sections */
-  --surface-2: #E6D9FF;     /* tile, photo placeholders, hover */
-  --fg: #2A1760;            /* main text */
-  --muted: #5E4B8B;         /* secondary text */
-  --line: #D9C8FA;          /* borders */
-  --heading: #4B24A8;       /* headings */
-  --gold: #FFD93D;          /* yellow: buttons, highlights */
+  --bg: #FFFFFF;            
+  --surface: #fdfae9;       
+  --surface-2: #E6D9FF;     
+  --fg: #2A1760;            
+  --muted: #5E4B8B;         
+  --line: #D9C8FA;          
+  --heading: #4B24A8;       
+  --gold: #FFD93D;          
   --gold-edge: #E3B400;
-  --gold-ink: #2A1760;      /* text on yellow */
-  --lime: #DDF47E;          /* hero tagline */
-  --panel: #7A44E6;         /* violet: hero band, selected day and tab, logo circle */
-  --panel-fg: #2A1760;      /* text inside the white time-picker card */
+  --gold-ink: #2A1760;      
+  --lime: #DDF47E;          
+  --panel: #7A44E6;         
+  --panel-fg: #2A1760;      
   --panel-muted: #5E4B8B;
   --panel-line: #D9C8FA;
   --panel-active: #F5EFFF;
   --field: #FFFFFF;
   --field-line: #9C7BE0;
   --danger: #B4234A;
-  --ok: #17734A;            /* a field that checks out */
+  --ok: #17734A;            
   --focus: #4B24A8;
   --shadow: rgba(75, 36, 168, 0.35);
   --font-display: "Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -42,16 +33,16 @@ img { max-width: 100%; }
   --r: 10px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Surfaces that differ between themes */
-  --card: #FFFFFF;                          /* time-picker card, mobile bar */
-  --hero-a: rgba(122, 68, 230, 0.15);       /* hero overlay: photo side */
+  
+  --card: #FFFFFF;                          
+  --hero-a: rgba(122, 68, 230, 0.15);       
   --hero-b: rgba(122, 68, 230, 0.6);
-  --hero-solid: var(--panel);               /* hero overlay: text side */
-  --hero-m: rgba(122, 68, 230, 0.9);        /* hero overlay on phones */
+  --hero-solid: var(--panel);               
+  --hero-m: rgba(122, 68, 230, 0.9);        
   --footer-bg: var(--panel);
 }
 
-/* Dark theme. index.html sets data-theme on <html> before first paint (saved choice, else the system setting). */
+
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #141020;
@@ -81,13 +72,13 @@ img { max-width: 100%; }
 :root[data-theme="dark"] .photo img { filter: brightness(.9); }
 
 html, body {
-  scrollbar-width: none;       /* Modern standard */
-  -ms-overflow-style: none;    /* Legacy IE/Edge */
+  scrollbar-width: none;       
+  -ms-overflow-style: none;    
 }
 
 html::-webkit-scrollbar, 
 body::-webkit-scrollbar {
-  display: none;               /* Legacy Chrome/Safari */
+  display: none;               
 }
 
 
@@ -104,7 +95,7 @@ button { cursor: pointer; }
 section[id] { scroll-margin-top: 76px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Buttons: gold fill, deep purple text */
+
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 46px; padding: .7rem 1.4rem; border: 1px solid var(--gold-edge); border-radius: var(--r); background: var(--gold); color: var(--gold-ink); font-weight: 600; text-decoration: none; white-space: nowrap; transition: transform .12s ease, filter .12s ease; }
 .btn:hover { filter: brightness(1.05); }
 .btn:active { transform: translateY(1px); }
@@ -112,7 +103,7 @@ section[id] { scroll-margin-top: 76px; }
 .link { color: var(--heading); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: var(--gold); }
 .link:hover { text-decoration-color: var(--heading); }
 
-/* Nav */
+
 .nav { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
 .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 68px; }
 .brand { display: flex; align-items: center; gap: .7rem; color: var(--heading); text-decoration: none; font-family: var(--font-display); font-size: 1.25rem; white-space: nowrap; }
@@ -122,7 +113,7 @@ section[id] { scroll-margin-top: 76px; }
 .nav-links a:not(.btn):hover { color: var(--heading); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .nav .btn { min-height: 42px; padding-block: .5rem; }
 
-/* Hero */
+
 .hero { 
   background: linear-gradient(270deg, var(--hero-a) 0%, var(--hero-b) 40%, var(--hero-solid) 75%), url('images/clinic-hero.jpg') no-repeat right center / cover; 
   color: #fff; 
@@ -143,7 +134,7 @@ section[id] { scroll-margin-top: 76px; }
 .pain a { color: #fff; font-weight: 600; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .actions { margin-top: 2rem; display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; }
 
-/* Time picker panel */
+
 .panel { background: var(--card); color: var(--fg); border-radius: 22px; padding: clamp(1.1rem, 3vw, 1.75rem); box-shadow: 0 24px 44px -22px var(--shadow); min-width: 0; }
 .panel h2 { color: var(--fg); font-size: 1.5rem; }
 .panel .sub { margin-top: .25rem; color: var(--muted); font-size: .95rem; }
@@ -153,7 +144,7 @@ section[id] { scroll-margin-top: 76px; }
 .day .dn { font-size: .8rem; color: var(--muted); }
 .day .dd { font-family: var(--font-body); font-size: 1.35rem; line-height: 1.1; font-variant-numeric: tabular-nums; font-weight: 700; }
 .day[aria-pressed="true"] { background: var(--panel); border-color: var(--panel); color: #fff; }
-.day[aria-pressed="true"] .dn { color: #fff; }
+.day[aria-pressed="true"] .dn { color: rgba(255, 255, 255, .85); }
 .times { margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: .5rem; }
 .slot { min-height: 44px; padding: .5rem .6rem; border: 2px solid var(--line); border-radius: 12px; background: transparent; color: var(--fg); font-weight: 700; font-variant-numeric: tabular-nums; transition: background .12s ease; }
 .slot:hover { border-color: var(--panel); }
@@ -164,14 +155,13 @@ section[id] { scroll-margin-top: 76px; }
 .panel .btn { width: 100%; margin-top: 1.25rem; font-weight: 700; white-space: normal; text-align: center; line-height: 1.25; }
 .panel .note { margin-top: .85rem; font-size: .9rem; color: var(--muted); }
 
-/* Sections */
+
 .block { padding-block: clamp(3rem, 7vw, 5.5rem); }
 .block h2 { font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.12; }
 .block .intro { margin-top: .75rem; max-width: 38rem; color: var(--muted); }
 
-/* Services: master-detail */
-/* min-height reserves the room the treatment list fills in later, so the page below does not jump (layout shift) */
-.svc { margin-top: 2.5rem; min-height: 34.5rem; display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+
+.svc { margin-top: 2.5rem; display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
 .tabs { position: relative; display: flex; flex-direction: column; gap: .15rem; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { text-align: left; padding: .8rem 1rem; border: 0; border-radius: var(--r); background: transparent; color: var(--fg); font-weight: 500; }
@@ -191,10 +181,10 @@ section[id] { scroll-margin-top: 76px; }
 .facts dd { margin: .15rem 0 0; font-weight: 600; }
 .detail .btn { margin-top: 1.75rem; }
 
-/* Dentist */
+
 .dentist { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
 .dentist .tile { order: 2; justify-self: end; }
-/* Portrait of the dentist, 4:5. The monogram sits underneath and shows only if images/dr-nick.jpg is missing. */
+
 .tile { position: relative; overflow: hidden; width: 100%; max-width: 360px; aspect-ratio: 4 / 5; border-radius: var(--r); background: var(--surface-2); display: flex; align-items: flex-end; padding: 1.5rem; }
 .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 20%; }
 .tile.no-photo img { display: none; }
@@ -204,7 +194,7 @@ section[id] { scroll-margin-top: 76px; }
 .creds dt { font-weight: 700; }
 .creds dd { margin: .1rem 0 0; color: var(--muted); }
 
-/* Clinic showcase */
+
 .clinic { background: var(--surface); }
 .show { margin-top: 2.5rem; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "prev stage next" ". dots ."; gap: 1rem 1.25rem; align-items: center; }
 .show .prev { grid-area: prev; }
@@ -212,7 +202,7 @@ section[id] { scroll-margin-top: 76px; }
 .stage { grid-area: stage; display: grid; min-width: 0; padding: clamp(1rem, 2.5vw, 1.5rem); background: var(--bg); border-radius: var(--r); touch-action: pan-y; overflow: hidden; }
 .dots { grid-area: dots; display: flex; flex-wrap: wrap; justify-content: center; gap: .25rem; }
 
-/* All slides share one grid cell, so the stage keeps the height of the tallest slide */
+
 .slide { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; visibility: hidden; opacity: 0; }
 .slide.is-active { visibility: visible; opacity: 1; }
 .photo { margin: 0; aspect-ratio: 4 / 3; border-radius: var(--r); overflow: hidden; background: var(--surface-2); }
@@ -234,7 +224,7 @@ section[id] { scroll-margin-top: 76px; }
 .dot::before { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--field-line); transition: width .2s ease, background .2s ease; }
 .dot[aria-current="true"]::before { width: 24px; background: var(--heading); }
 
-/* Booking */
+
 .book { background: var(--surface); }
 .book-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
 form { margin-top: 2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1.25rem; }
@@ -244,7 +234,7 @@ label, .label { font-weight: 600; font-size: .98rem; }
 .hint { font-size: .9rem; color: var(--muted); }
 input, select, textarea { width: 100%; min-height: 48px; padding: .65rem .85rem; border: 1px solid var(--field-line); border-radius: var(--r); background: var(--field); color: var(--fg); }
 textarea { min-height: 96px; resize: vertical; }
-/* iOS Safari draws date inputs shorter and centred unless told otherwise */
+
 input[type="date"] { -webkit-appearance: none; appearance: none; display: block; text-align: left; }
 input[type="date"]::-webkit-date-and-time-value { text-align: left; min-height: 1.5em; }
 select { appearance: none; -webkit-appearance: none; padding-right: 2.4rem; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%; background-size: 6px 6px; background-repeat: no-repeat; }
@@ -261,7 +251,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .form-err a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 ::placeholder { color: var(--muted); opacity: .7; }
 
-/* Form feedback: ticks, helper lines, counter, sending state */
+
 .field.is-valid input, .field.is-valid select { border-color: var(--ok); }
 .field.is-valid > label::after { content: "\2713"; content: "\2713" / ""; margin-left: .45rem; color: var(--ok); font-weight: 700; }
 .hint:empty { display: none; }
@@ -277,7 +267,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) { .btn.is-busy::before { animation: spin .7s linear infinite; } }
 
-/* STEPS: Yellow circles on numbers */
+
 .steps { margin: 1.75rem 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 1.5rem; }
 .steps li { counter-increment: s; display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); gap: .7rem; align-items: start; }
 .steps li::before { content: counter(s); display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--gold); border: 1px solid var(--gold-edge); color: var(--gold-ink); font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; }
@@ -295,10 +285,10 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .done .preview { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .92rem; color: var(--muted); }
 .done .btn { margin-top: 1.5rem; }
 
-/* Visit */
+
 .visit { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
 
-/* STATUS: Muted greyed-out purple / lavender tag with original border radius */
+
 .status { display: inline-block; margin-top: 1.25rem; padding: .4rem 1rem; border-radius: var(--r); background: var(--line); color: var(--muted); font-weight: 600; font-family: var(--font-display); font-size: 1.1rem; }
 
 .hours, .contact { margin: 2rem 0 0; display: grid; gap: 1rem; }
@@ -306,7 +296,7 @@ input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="
 .hours dt, .contact dt { font-weight: 700; }
 .hours dd, .contact dd { margin: 0; color: var(--muted); }
 
-/* CONTACT CARD (Find us card matching reference image) */
+
 .contact { background: var(--surface); border-radius: 22px; padding: clamp(1.5rem, 3.5vw, 2.5rem); margin-top: 0; }
 .contact h3 { font-size: clamp(1.5rem, 2.5vw, 1.8rem); color: var(--heading); }
 .contact dl { margin: 1.25rem 0 0; display: grid; gap: 1.25rem; }
@@ -319,21 +309,21 @@ footer { background: var(--footer-bg); border-top: 0; padding-block: 2rem 2.5rem
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 2rem; }
 
 @media (max-width: 899px) {
-  /* Tablet: the brand and four text links no longer fit beside the button, so only the button stays */
+  
   .nav-links a:not(.btn) { display: none; }
   .hero-grid, .dentist, .book-grid, .visit { grid-template-columns: minmax(0, 1fr); }
   .dentist .tile { order: 0; justify-self: start; max-width: 220px; aspect-ratio: 1 / 1; }
   .slide { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 759px) {
-  /* Phone: no header. The hero heading already names the clinic and the bottom bar (below) carries Call and Book. */
+  
   .nav { display: none; }
   section[id] { scroll-margin-top: 12px; }
   .hero { background: linear-gradient(180deg, var(--hero-m) 0%, var(--hero-solid) 80%), url('images/clinic-hero.jpg') no-repeat center top / cover; padding-block: 2.25rem 2.5rem; }
-  .svc { grid-template-columns: minmax(0, 1fr); gap: 1rem; min-height: 49rem; }
+  .svc { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
   .tabs { flex-direction: row; overflow-x: auto; gap: .5rem; padding-bottom: .5rem; scroll-snap-type: x proximity; }
   .tab { flex: none; white-space: nowrap; border: 1px solid var(--line); scroll-snap-align: start; }
-  /* Fade the edge that has more chips behind it. script.js sets data-more-start / data-more-end. */
+  
   .tabs[data-more-end] { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
   .tabs[data-more-start] { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 36px), transparent); }
   .tabs[data-more-start][data-more-end] { -webkit-mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
@@ -357,7 +347,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .day { padding-block: .65rem; }
 }
 
-/* ---------- Motion: only transform and opacity are animated ---------- */
+
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -379,12 +369,12 @@ input, select, textarea { transition: border-color .15s ease; }
 .hero h1 .line > span { display: block; }
 .slide.is-leaving { visibility: visible; pointer-events: none; }
 
-/* Success mark, drawn with borders */
+
 .tick { position: relative; display: block; width: 44px; height: 44px; margin-bottom: 1rem; border-radius: 50%; background: var(--gold); border: 1px solid var(--gold-edge); }
 .tick::after { content: ""; position: absolute; left: 15px; top: 11px; width: 12px; height: 20px; border: solid var(--gold-ink); border-width: 0 3px 3px 0; transform: rotate(45deg); }
 
-/* Scroll reveals only slide up. Text stays fully opaque so it always meets the contrast rules, even before the reveal plays */
-.reveal:not(.in) { transform: translateY(16px); }
+
+.reveal:not(.in) { opacity: .35; transform: translateY(16px); }
 
 @media (prefers-reduced-motion: no-preference) {
   .hero h1 .line > span { animation: line-up .85s var(--ease) both; animation-delay: calc(.05s + var(--n, 0) * .12s); }
@@ -409,7 +399,7 @@ input, select, textarea { transition: border-color .15s ease; }
   .stage[data-dir="next"] .slide.is-leaving { animation: slide-out-next .3s ease both; }
   .stage[data-dir="prev"] .slide.is-leaving { animation: slide-out-prev .3s ease both; }
 
-  .reveal { transition: transform .8s var(--ease); }
+  .reveal { transition: opacity .7s ease, transform .8s var(--ease); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -420,28 +410,29 @@ input, select, textarea { transition: border-color .15s ease; }
   .done:not([hidden]) { animation: fade .2s ease both; }
   .stage[data-dir] .slide.is-active { animation: fade .15s ease both; }
   .stage[data-dir] .slide.is-leaving { animation: fade-out .15s ease both; }
+  .reveal { transition: opacity .15s ease; }
   .reveal:not(.in) { transform: none; }
 }
 
 .done, .tile { box-shadow: 8px 8px 0 var(--gold); }
 @media (max-width: 579px) { .done, .tile { box-shadow: 5px 5px 0 var(--gold); } }
 
-/* Nav: current section, and the mobile Book bar (hidden on desktop) */
+
 .nav-links a.on:not(.btn) { color: var(--heading); text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 3px; text-underline-offset: 6px; }
 .bar { display: none; }
 @media (max-width: 759px) {
-  /* Three items on one grid: Call and the theme switch are the same size, Book fills the middle, so the bar is symmetrical */
+  
   .bar { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr) 4.25rem; align-items: center; gap: .5rem; position: fixed; inset: auto 0 0 0; z-index: 30; padding: .55rem max(.75rem, env(safe-area-inset-right)) calc(.55rem + env(safe-area-inset-bottom, 0px)) max(.75rem, env(safe-area-inset-left)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -8px 20px -12px var(--shadow); }
   .bar .btn { min-height: 52px; min-width: 0; padding-inline: .75rem; font-size: 1.05rem; font-weight: 700; }
   .bar-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; height: 52px; padding: 0; border: 0; border-radius: var(--r); background: transparent; color: var(--heading); font: inherit; font-size: .75rem; font-weight: 600; line-height: 1; text-decoration: none; -webkit-tap-highlight-color: transparent; }
   .bar-item:active { background: var(--surface-2); }
   .bar-item svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  /* the theme switch drops its round outlined look here and matches Call */
+  
   .bar .theme-toggle { display: flex; width: auto; height: 52px; border: 0; border-radius: var(--r); background: transparent; }
   .bar .theme-toggle:hover { background: transparent; }
   .bar .theme-toggle:active { background: var(--surface-2); }
   .bar .theme-toggle svg { width: 22px; height: 22px; }
-  /* script.js adds .is-away while the booking form is on screen, so the bar never sits on top of it */
+  
   .bar.is-away { transform: translateY(100%); visibility: hidden; }
   footer { padding-bottom: calc(2.5rem + 76px + env(safe-area-inset-bottom, 0px)); }
 }
@@ -455,7 +446,7 @@ input, select, textarea { transition: border-color .15s ease; }
   .detail-photo { height: 220px; min-height: auto; }
 }
 
-/* Theme toggle: a round button. The moon shows in light mode (go dark), the sun in dark mode (go light). */
+
 .theme-toggle { display: inline-grid; place-items: center; flex: none; width: 46px; height: 46px; padding: 0; border: 1px solid var(--field-line); border-radius: 50%; background: var(--card); color: var(--heading); transition: background-color .15s ease, transform .12s ease; }
 .nav .theme-toggle { width: 42px; height: 42px; }
 .theme-toggle:hover { background: var(--surface-2); }
@@ -470,7 +461,7 @@ input, select, textarea { transition: border-color .15s ease; }
 .nav-links .theme-toggle { margin-right: -.75rem; }
 @media (max-width: 899px) { .nav-links { gap: .75rem; } .nav-links .theme-toggle { margin-right: 0; } }
 
-/* ---------- First-visit tour (script.js): a spotlight on the appointment picker and a small card ---------- */
+
 .tour { position: fixed; inset: 0; z-index: 100; }
 .tour-spot { position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(18, 8, 46, .72); outline: 3px solid var(--gold); pointer-events: none; }
 .tour-card { position: fixed; width: min(340px, calc(100vw - 24px)); padding: 1.1rem 1.2rem 1rem; border-radius: 16px; background: var(--card); color: var(--fg); box-shadow: 6px 6px 0 var(--gold); }
@@ -490,7 +481,7 @@ input, select, textarea { transition: border-color .15s ease; }
   .tour-card.swap { animation: rise .22s ease both; }
 }
 
-/* ===== Tracking code (after booking) and Track your request ===== */
+
 .btn.ghost { background: transparent; border-color: var(--field-line); color: var(--heading); }
 .btn.ghost:hover { background: var(--surface-2); filter: none; }
 .done .done-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem; }
@@ -508,7 +499,7 @@ input, select, textarea { transition: border-color .15s ease; }
 .code-note { margin: .6rem 0 0; font-size: .88rem; color: var(--muted); }
 .code-card.is-saved { border-color: var(--ok); }
 
-/* Track section */
+
 .track { background: var(--bg); }
 .track-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
 #track-form { margin-top: 1.5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 22rem; }
@@ -561,15 +552,3 @@ input, select, textarea { transition: border-color .15s ease; }
 
 @media (max-width: 899px) { .track-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 579px) { .status-card { box-shadow: 5px 5px 0 var(--gold); } .st-steps li { font-size: .8rem; } }
-
-.h-sm { font-size: 1.6rem; }
-
-/* The picker is filled in by script.js. These minimum heights reserve its room up front,
-   so the hero does not grow and push the page down when the days and times appear (layout shift). */
-.days { min-height: 4.2rem; }
-.times { min-height: 20.2rem; }
-@media (max-width: 579px) { .days { min-height: 9.3rem; } }
-@media (max-width: 399px) { .times { min-height: 23.7rem; } }
-@media (max-width: 395px) { .times { min-height: 30.6rem; } }
-@media (min-width: 900px) and (max-width: 924px) { .times { min-height: 23.7rem; } }
-@media (min-width: 900px) and (max-width: 919px) { .times { min-height: 30.6rem; } }

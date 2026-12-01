@@ -1,12 +1,14 @@
 (function () {
   "use strict";
 
+  
 
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  
   function halfHours(fromMin, toMin) {
     var out = [];
     for (var m = fromMin; m < toMin; m += 30) out.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2));
@@ -14,6 +16,8 @@
   }
   var WEEK_SLOTS = halfHours(480, 1020);
   var SAT_SLOTS = halfHours(540, 780);
+
+  
   var BOOKING_MIN = 40, BOOKING_DAYS = 60;
   var busy = [];
   function isTaken(dateStr, t) {
@@ -35,9 +39,14 @@
     { name: "Children’s dentistry", img: "children-dentistry.jpg", desc: "Gentle check-ups, cleanings and fluoride for children, with advice on brushing and diet. Short visits help children feel at ease.", visit: "About 30 minutes", tip: "A parent can stay with the child throughout." }
   ];
   var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
+
+  
+  
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, "0"); }
+
+  
   function manilaNow() {
     var parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
     var o = {};
@@ -75,7 +84,7 @@
     return out;
   }
 
-  /* ---------- Hero time picker ---------- */
+  
   var days = openDays(6);
   var activeDay = days[0];
   var chosen = null;
@@ -90,12 +99,12 @@
       b.className = "day";
       b.setAttribute("aria-pressed", ds === activeDay ? "true" : "false");
       b.setAttribute("aria-label", DAY_FULL[d.getUTCDay()] + " " + d.getUTCDate() + " " + MONTH_FULL[d.getUTCMonth()]);
-      b.innerHTML = '<span class="dn" aria-hidden="true">' + DAY_SHORT[d.getUTCDay()] + '</span><span class="dd" aria-hidden="true">' + d.getUTCDate() + "</span>";
+      b.innerHTML = '<span class="dn">' + DAY_SHORT[d.getUTCDay()] + '</span><span class="dd">' + d.getUTCDate() + "</span>";
       b.addEventListener("click", function () {
         activeDay = ds;
         renderDays();
         renderTimes(true);
-        /* the buttons were rebuilt, so put keyboard focus back on the chosen day */
+        
         var cur = daysEl.querySelector('[aria-pressed="true"]');
         if (cur) cur.focus({ preventScroll: true });
         announcePick("Showing times for " + longDate(ds) + ".");
@@ -166,7 +175,7 @@
     goToForm(true);
   });
 
-  /* ---------- Services: tabs ---------- */
+  
   var tabsEl = $("tabs"), detailEl = $("detail");
   var activeSvc = 0;
 
@@ -230,14 +239,14 @@
     });
   }
 
-  /* Tabs are built once and updated in place. Rebuilding them reset the horizontal scroll on phones. */
+  
   function paintTabs() {
     Array.prototype.forEach.call(tabsEl.children, function (b, i) {
       b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
       b.tabIndex = i === activeSvc ? 0 : -1;
     });
   }
-  /* On phones the tabs scroll sideways: keep the chosen one in view and fade the edge that hides more */
+  
   function updateTabFade() {
     var max = tabsEl.scrollWidth - tabsEl.clientWidth;
     var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
@@ -262,29 +271,28 @@
     keepTabInView(i);
   }
 
-  /* ---------- Booking form ---------- */
+  
   var form = $("form"), lastEl = $("last_name"), firstEl = $("first_name"), middleEl = $("middle_name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
 
-  /* In page order, so the first error found is also the top-most one */
+  
   var FIELDS = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "notes", "consent"];
   var NOTES_MAX = 1000;
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
   var DATE_HINT = "Monday to Saturday. Closed on Sundays.";
   var CALL_TEL = "+639285069896", CALL_TEXT = "+63 928 506 9896";
-  /* supabase/patch_booking.sql raises these keys. Each one points at the field to mark. */
+  
   var SERVER_FIELD = { consent_required: "consent", invalid_first_name: "first_name", invalid_last_name: "last_name", invalid_middle_name: "middle_name", invalid_phone: "phone", invalid_email: "email", invalid_reason: "reason", invalid_appointment_type: "reason", notes_too_long: "notes", invalid_time: "time", date_too_soon: "date" };
   var DOMAIN_FIX = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmail.con": "gmail.com", "gmail.cmo": "gmail.com", "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "outlook.con": "outlook.com" };
-  var typed = {};          /* fields the visitor has used. Untouched fields are not flagged when they tab past. */
+  var typed = {};          
   var lastCountStep = -1;
 
-  /* The visit types come from the database (appointment_types). If they cannot be loaded, the built-in list below is used,
-     so the form always works. A treatment's "Book" button picks the matching visit type by name. */
+  
   var SERVICE_TO_TYPE = {
     "Check-up and cleaning": "Routine Checkup / Oral Exam", "Fillings": "Dental Filling", "Tooth extraction": "Tooth Extraction",
     "Root canal": "Root Canal Therapy", "Braces and aligners": "Orthodontic Evaluation / Adjustment", "Teeth whitening": "Teeth Whitening",
     "Crowns and dentures": "Crown or Bridge Fitting / Placement", "Children\u2019s dentistry": "Pediatric Dental Visit"
   };
-  var typesLoaded = null;      /* [{ id, name }] once loaded */
+  var typesLoaded = null;      
   function buildReasons(types) {
     var keep = reasonEl.value;
     reasonEl.innerHTML = '<option value="">Choose a reason</option>';
@@ -297,7 +305,7 @@
     if (types && types.length) {
       types.forEach(function (t) { add(t.name, t.id); });
       ["Not sure, I need advice", "Something else"].forEach(function (r) { add(r); });
-      var mapped = SERVICE_TO_TYPE[keep];            /* a treatment picked before the list arrived */
+      var mapped = SERVICE_TO_TYPE[keep];            
       if (keep && !Array.prototype.some.call(reasonEl.options, function (o) { return o.value === keep; }) && mapped) keep = mapped;
     } else {
       SERVICES.map(function (s) { return s.name; }).concat(EXTRA_REASONS).forEach(function (r) { add(r); });
@@ -336,7 +344,7 @@
     var input = $(key);
     if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
   }
-  /* A field that checks out gets a green border and a tick next to its label */
+  
   function setValid(key, on) {
     var el = $(key), field = el && el.closest ? el.closest(".field") : null;
     if (field) field.classList.toggle("is-valid", !!on);
@@ -357,20 +365,10 @@
     if (/^9\d{9}$/.test(d)) return "+63" + d;
     return null;
   }
-  /* THE HAND-OFF POINT. Returns exactly what the form collected, already validated and cleaned:
-       last_name        string          "Santos"
-       first_name       string          "Maria"
-       middle_name      string | null   "Reyes", or null when left blank
-       phone_e164       string          "+639171234567"   (always +63 and 10 digits)
-       email            string | null   null when left blank
-       reason           string          the chosen treatment, or "Tooth pain or emergency" etc.
-       notes            string | null   free text from the patient
-       requested_start  string          ISO 8601 with Manila offset, "2026-11-09T10:30:00+08:00"
-       consent_given    boolean         always true (the form cannot be submitted without it)
-     Call this only after validate() returned no errors. booking-api.js turns it into the Supabase call. */
-  /* Trim and squash repeated spaces: "  Dela   Cruz " -> "Dela Cruz" */
+  
+  
   function cleanName(s) { return String(s).replace(/\s+/g, " ").trim(); }
-  /* Letters (any language), spaces, and . ' - are allowed: "Ma. Teresa", "Dela Cruz", "O'Brien", "Jr." */
+  
   var NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;
   function displayName(p) { return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "); }
   function collectBooking() {
@@ -387,7 +385,7 @@
       consent_given: consentEl.checked
     };
   }
-  /* The message for one field, or "" when it is fine. Same wording whether it is checked on leaving the field or on submit. */
+  
   function fieldErr(k) {
     var v;
     switch (k) {
@@ -425,7 +423,7 @@
   }
   function isEmpty(k) { var el = $(k); return k === "consent" ? !el.checked : !String(el.value).trim(); }
 
-  /* The small helper line under a field: how we read the phone number, an email typo fix, the hours for the chosen day */
+  
   function help(k) {
     var p, n, fix;
     if (k === "phone") {
@@ -453,7 +451,7 @@
       p.classList.toggle("ok", !!ok);
     }
   }
-  /* Check one field, show or clear its message and tick, return the message */
+  
   function check(k) {
     var msg = fieldErr(k);
     setError(k, msg);
@@ -465,7 +463,7 @@
     var n = notesEl.value.length, left = NOTES_MAX - n;
     $("notes-count").textContent = n + " / " + NOTES_MAX;
     $("notes-count").classList.toggle("warn", left <= 100);
-    /* the screen reader hears this only when the remaining count crosses 100, 50, 20 or 0, never on every key */
+    
     var step = left <= 0 ? 0 : left <= 20 ? 20 : left <= 50 ? 50 : left <= 100 ? 100 : -1;
     if (step !== lastCountStep) {
       lastCountStep = step;
@@ -498,7 +496,7 @@
     window.ClinicAPI.listAppointmentTypes().then(function (types) { if (types.length) { typesLoaded = types; buildReasons(types); } });
   }
   buildTimeOptions("");
-  /* Load the taken times, then redraw the picker and the time list. If the chosen time turned out to be taken, clear it. */
+  
   if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.getBusySlots) {
     window.ClinicAPI.getBusySlots(tomorrow, ymd(addDays(today, BOOKING_DAYS))).then(function (rows) {
       if (!rows.length) return;
@@ -509,7 +507,7 @@
     });
   }
   updateCount();
-  /* A new date rebuilds the time list, so the old time message no longer applies */
+  
   dateEl.addEventListener("change", function () {
     buildTimeOptions(dateEl.value);
     setError("time", "");
@@ -525,8 +523,8 @@
       typed[k] = true;
       if (k === "notes") updateCount();
       if (isChoice) return;
-      if (el.getAttribute("aria-invalid") === "true") check(k);   /* a flagged field updates, and clears, as they fix it */
-      else { setValid(k, false); help(k); }                       /* otherwise wait until they leave the field */
+      if (el.getAttribute("aria-invalid") === "true") check(k);   
+      else { setValid(k, false); help(k); }                       
     });
     el.addEventListener("change", function () { typed[k] = true; if (isChoice) check(k); });
     el.addEventListener("blur", function () { if (typed[k] && k !== "notes") check(k); });
@@ -554,7 +552,7 @@
       $("form-status").textContent = on ? "Sending your request." : "";
     }
     function finish(sent, result) { busy(false); showDone(payload, sent, result); }
-    /* A message beside the button. The details stay in the form, and a phone number is there if nothing works. */
+    
     function showSendError(msg, callUs) {
       formErr.textContent = msg;
       if (callUs) {
@@ -565,7 +563,7 @@
       }
     }
 
-    /* No Supabase config yet: show the confirmation card as a preview and send nothing */
+    
     if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
     if (navigator.onLine === false) { showSendError("You look offline. Reconnect and try again. Your details are still here.", true); return; }
 
@@ -576,7 +574,7 @@
         busy(false);
         var key = err && err.body && err.body.message;
         var field = SERVER_FIELD[key];
-        if (field && err.userMessage) {            /* the database refused one field: mark that field */
+        if (field && err.userMessage) {            
           setValid(field, false);
           setError(field, err.userMessage);
           formErr.textContent = "Please fix the field marked below.";
@@ -589,11 +587,11 @@
       });
   });
 
-  /* ---------- After sending: the tracking code ---------- */
+  
   var STORE_KEY = "siRequests";
   var lastCode = null, lastDone = null, codeSaved = false;
 
-  /* Where the "Copy link" / Share link points: this page with ?track=CODE. Works from a server and from a local file. */
+  
   function trackLink(code) { return location.href.split(/[?#]/)[0] + "?track=" + encodeURIComponent(code) + "#track"; }
   function whenText(iso) {
     var m = manilaParts(iso);
@@ -607,11 +605,11 @@
     return { ymd: o.year + "-" + o.month + "-" + o.day, hm: o.hour + ":" + o.minute };
   }
 
-  /* Codes kept on this device, newest first. Browser storage can be blocked, so every use is wrapped. */
+  
   function readSaved() {
     try { var v = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
-  function writeSaved(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) { /* ignore */ } }
+  function writeSaved(list) { try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {  } }
   function rememberCode(code, info) {
     var list = readSaved().filter(function (x) { return x.code !== code; });
     var old = readSaved().filter(function (x) { return x.code === code; })[0] || {};
@@ -621,7 +619,7 @@
   }
   function forgetCode(code) { writeSaved(readSaved().filter(function (x) { return x.code !== code; })); renderSaved(); }
 
-  /* Copy text. Uses the clipboard when it is allowed, and an off-screen text box when it is not (older phones, local files). */
+  
   function copyText(text) {
     function fallback() {
       return new Promise(function (resolve, reject) {
@@ -645,7 +643,7 @@
     var again = $("again");
     if (again.getAttribute("data-warned")) { again.removeAttribute("data-warned"); again.textContent = "Make another request"; }
   }
-  /* A button says "Copied" for a moment, then goes back */
+  
   function flash(btn, text) {
     var old = btn.getAttribute("data-label") || btn.textContent;
     btn.setAttribute("data-label", old);
@@ -687,7 +685,7 @@
     $("code-share").hidden = false;
     $("code-share").addEventListener("click", function () {
       navigator.share({ title: "My St. Isidore appointment request", text: "Tracking code: " + lastCode, url: trackLink(lastCode) })
-        .then(function () { markSaved("Shared. Keep that message."); }, function () { /* closed without sharing */ });
+        .then(function () { markSaved("Shared. Keep that message."); }, function () {  });
     });
   }
 
@@ -724,7 +722,7 @@
   }
   $("again").addEventListener("click", function () {
     var b = this;
-    /* A code that was never saved is easy to lose, so ask once before the form comes back */
+    
     if (lastCode && !codeSaved && !b.getAttribute("data-warned")) {
       b.setAttribute("data-warned", "1"); b.textContent = "Continue without saving";
       var st = $("code-state");
@@ -742,9 +740,9 @@
   });
   $("code-track").addEventListener("click", function () { if (lastCode) { $("track-code").value = lastCode; lookup(lastCode, true); } });
 
-  /* ---------- Track a request with its code ---------- */
+  
   var trackForm = $("track-form"), trackInput = $("track-code"), trackBtn = $("track-btn"), trackErr = $("track-err"), trackOut = $("track-result");
-  /* Capitals and digits only, with the dash after four characters: "k7m2 9qxa" becomes "K7M2-9QXA" */
+  
   function formatCode(raw) {
     var c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     return c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c;
@@ -852,7 +850,7 @@
     });
   }
 
-  /* Codes kept on this device */
+  
   function renderSaved() {
     var list = readSaved(), box = $("saved"), ul = $("saved-list");
     ul.innerHTML = "";
@@ -871,7 +869,7 @@
   }
   renderSaved();
 
-  /* A link like  yoursite/?track=K7M2-9QXA  opens straight to the request */
+  
   (function () {
     var m = /[?&]track=([^&#]+)/.exec(location.search);
     if (!m) return;
@@ -881,11 +879,11 @@
     setTimeout(function () { lookup(code, false); }, 0);
   })();
 
-  /* ---------- Open or closed, in Manila time ---------- */
+  
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[540, 780]];   /* Saturday 9:00 AM to 1:00 PM */
-    return [[480, 1020]];                 /* Monday to Friday 8:00 AM to 5:00 PM */
+    if (dow === 6) return [[540, 780]];   
+    return [[480, 1020]];                 
   }
   function statusText() {
     var n = manilaNow();
@@ -908,14 +906,14 @@
     return "See the hours below.";
   }
 
-  /* ---------- Clinic showcase ---------- */
+  
   (function () {
     var slides = Array.prototype.slice.call(document.querySelectorAll("#stage .slide"));
     if (!slides.length) return;
     var dotsEl = $("dots"), live = $("showLive"), stage = $("stage");
     var current = 0, startX = null, startY = null, leaveTimer = null;
 
-    /* A slide whose photo file is missing shows a labelled placeholder instead of a broken image */
+    
     slides.forEach(function (slide) {
       var fig = slide.querySelector(".photo");
       var img = fig.querySelector("img");
@@ -933,7 +931,7 @@
       dotsEl.appendChild(b);
     });
 
-    /* dir is "next" or "prev" for moves the visitor made. The first call passes none, so nothing animates on load. */
+    
     function go(i, announce, dir) {
       var previous = current;
       current = (i + slides.length) % slides.length;
@@ -960,7 +958,7 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
     });
 
-    /* Swipe on touch screens */
+    
     stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
     stage.addEventListener("pointerup", function (e) {
       if (startX === null) return;
@@ -973,9 +971,7 @@
     go(0, false);
   })();
 
-  /* ---------- Scroll reveals ----------
-     Four large blocks ease into place the first time they come into view.
-     They start partly visible (see .reveal in the CSS), so nothing is ever hidden outright. */
+  
   (function () {
     var blocks = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -993,7 +989,7 @@
     Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
   })();
 
-  /* ---------- Phone bottom bar: step aside while the booking form is on screen ---------- */
+  
   (function () {
     var bar = $("bar"), book = $("book");
     if (!bar || !book || !("IntersectionObserver" in window)) return;
@@ -1002,9 +998,7 @@
     }, { threshold: 0.05 }).observe(book);
   })();
 
-  /* ---------- Dark mode ----------
-     index.html sets <html data-theme> before paint. Here we wire the toggle buttons, remember the choice,
-     and follow the system setting until the visitor has chosen. */
+  
   (function () {
     var root = document.documentElement;
     var buttons = document.querySelectorAll(".theme-toggle");
@@ -1014,7 +1008,7 @@
     function apply(theme) {
       root.setAttribute("data-theme", theme);
       if (meta) meta.setAttribute("content", theme === "dark" ? "#141020" : "#FFFFFF");
-      /* the label names what a tap will do */
+      
       Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); });
     }
     Array.prototype.forEach.call(buttons, function (b) {
@@ -1031,10 +1025,7 @@
     apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
   })();
 
-  /* ---------- First-visit tour ----------
-     Three steps that point at the appointment picker: the day, the time, the Book button.
-     It starts once on a first visit, can be skipped at any step (Skip tour, or Esc), and is remembered.
-     The "How does booking work?" link under the picker plays it again. */
+  
   (function () {
     var STEPS = [
       { target: "days", title: "Pick a day", body: "These are the next days we are open. The clinic is closed on Sundays." },
@@ -1083,7 +1074,7 @@
       document.body.appendChild(root);
     }
 
-    /* Put the spotlight on the target and the card beside it, inside the screen */
+    
     function place() {
       if (!root) return;
       var el = $(STEPS[idx].target);
@@ -1097,7 +1088,7 @@
       var below = vh - (r.bottom + pad) - m, above = r.top - pad - m, top;
       if (below >= ch + gap) top = r.bottom + pad + gap;
       else if (above >= ch + gap) top = r.top - pad - gap - ch;
-      else top = Math.max(m, vh - ch - m);                       /* no room either side: sit at the bottom of the screen */
+      else top = Math.max(m, vh - ch - m);                       
       card.style.top = top + "px";
       card.style.left = Math.min(Math.max(m, r.left + r.width / 2 - cw / 2), Math.max(m, vw - cw - m)) + "px";
     }
@@ -1106,7 +1097,7 @@
     function show(i) {
       idx = Math.max(0, Math.min(STEPS.length - 1, i));
       var step = STEPS[idx], el = $(step.target);
-      /* jump (never glide) so the spotlight is measured on the final position */
+      
       try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); }
       elStep.textContent = "Step " + (idx + 1) + " of " + STEPS.length;
       elTitle.textContent = step.title;
@@ -1116,8 +1107,7 @@
       card.classList.remove("swap");
       void card.offsetWidth;
       card.classList.add("swap");
-      /* A tall highlight (the time grid on a phone) centred on screen leaves no room for the card on either side.
-         If the highlight and the card fit on screen together, centre the pair instead. */
+      
       var r0 = el.getBoundingClientRect(), pad0 = 8, gap0 = 14, m0 = 12, ch0 = card.offsetHeight, vh0 = window.innerHeight;
       var below0 = vh0 - (r0.bottom + pad0) - m0, above0 = r0.top - pad0 - m0;
       if (below0 < ch0 + gap0 && above0 < ch0 + gap0) {
@@ -1128,7 +1118,7 @@
       btnNext.focus({ preventScroll: true });
     }
 
-    /* Tab stays inside the card, Escape skips */
+    
     function onKey(e) {
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (e.key !== "Tab") return;
@@ -1158,7 +1148,7 @@
       opener = null;
     }
 
-    /* First visit: start once the hero has settled, unless they are already doing something */
+    
     function cancelAuto() {
       clearTimeout(autoTimer);
       ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.removeEventListener(t, cancelAuto, true); });
@@ -1170,7 +1160,7 @@
     }
   })();
 
-  /* ---------- Init ---------- */
+  
   renderDays();
   renderTimes(true, true);
   updatePickBtn();
@@ -1181,7 +1171,7 @@
   $("status").textContent = statusText();
 })();
 
-/* Dentist portrait: if images/dr-nick.jpg is missing, the monogram tile shows instead */
+
 (function() {
   var tile = document.querySelector(".tile");
   var img = tile && tile.querySelector("img");
