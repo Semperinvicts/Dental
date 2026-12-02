@@ -1,5 +1,8 @@
 (function () {
   "use strict";
+
+  
+
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -31,6 +34,7 @@
     { name: "Tooth extraction", img: "tooth-extraction.jpeg", desc: "Removal of a tooth that is damaged, infected or crowded. We take an X-ray first and explain aftercare before you leave.", visit: "30 to 60 minutes", tip: "Tell us about blood thinners or other medicines you take." },
     { name: "Root canal", img: "root-canal.jpg", desc: "Treatment for a tooth with a deep infection or severe pain. The inside of the tooth is cleaned and sealed. It often takes more than one visit.", visit: "60 to 90 minutes per visit", tip: "If you have swelling or severe pain, say so in your request." },
     { name: "Braces and aligners", img: "braces.jpg", desc: "A consultation to check your bite, take photos and go through braces and aligner options, and what each involves.", visit: "About 30 minutes", tip: "Bring any earlier dental X-rays you have." },
+    { name: "Invisalign clear aligners", img: "clinic-invisalign.jpg", desc: "A consultation to see if Invisalign clear aligners suit you. We check your teeth and bite, explain how the treatment works, and go through what to expect.", visit: "About 30 minutes", tip: "Bring any earlier dental X-rays you have, and tell us what you would like to change about your smile." },
     { name: "Teeth whitening", img: "teeth-whitening.jpg", desc: "Professional whitening lifts stains from coffee, tea and age. We check your teeth and gums first to make sure it suits you.", visit: "About 60 minutes", tip: "Whitening works on natural teeth. It does not change crowns or fillings." },
     { name: "Crowns and dentures", img: "crowns.jpg", desc: "Crowns protect a weakened tooth and dentures replace missing ones. We start with an exam and impressions, then fit them at later visits.", visit: "Planning visit of about 45 minutes", tip: "Fitting takes several visits, so book the planning visit first." },
     { name: "Children’s dentistry", img: "children-dentistry.jpg", desc: "Gentle check-ups, cleanings and fluoride for children, with advice on brushing and diet. Short visits help children feel at ease.", visit: "About 30 minutes", tip: "A parent can stay with the child throughout." }
@@ -286,7 +290,7 @@
   
   var SERVICE_TO_TYPE = {
     "Check-up and cleaning": "Routine Checkup / Oral Exam", "Fillings": "Dental Filling", "Tooth extraction": "Tooth Extraction",
-    "Root canal": "Root Canal Therapy", "Braces and aligners": "Orthodontic Evaluation / Adjustment", "Teeth whitening": "Teeth Whitening",
+    "Root canal": "Root Canal Therapy", "Braces and aligners": "Orthodontic Evaluation / Adjustment", "Invisalign clear aligners": "Orthodontic Evaluation / Adjustment", "Teeth whitening": "Teeth Whitening",
     "Crowns and dentures": "Crown or Bridge Fitting / Placement", "Children\u2019s dentistry": "Pediatric Dental Visit"
   };
   var typesLoaded = null;      
