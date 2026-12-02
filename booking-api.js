@@ -19,7 +19,11 @@
     notes_too_long: "Your note is too long. Please shorten it.",
     invalid_time: "That time is outside clinic hours. Please choose another.",
     date_too_soon: "Please choose a date from tomorrow onward.",
-    too_many_pending: "You already have several pending requests. Please wait for the clinic to reply, or call us."
+    too_many_pending: "You already have several pending requests. Please wait for the clinic to reply, or call us.",
+    not_found: "We could not find that request. Please check your code.",
+    not_waiting: "This request is not waiting for your answer any more. Check it again for the latest.",
+    expired: "The time to answer has passed. Please call the clinic and we will sort out a time with you.",
+    slot_taken: "Sorry, that time was just taken by someone else. Please call the clinic to choose another time."
   };
 
   function trimSlash(s) { return String(s).replace(/\/+$/, ""); }
@@ -106,6 +110,12 @@
       return Array.isArray(rows) && rows.length ? rows[0] : null;
     });
   }
+  function respondToBooking(code, accept) {
+    if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.reject(fail("ClinicAPI is not configured"));
+    return rpc("respond_to_booking", { p_code: code, p_accept: !!accept }).then(function (body) {
+      return body && body.status ? body.status : null;
+    });
+  }
   function getBusySlots(fromYmd, toYmd) {
     if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.resolve([]);
     return rpc("get_busy_slots", { p_from: fromYmd, p_to: toYmd }).then(function (rows) {
@@ -115,5 +125,5 @@
     }).catch(function () { return []; });
   }
 
-  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus, getBusySlots: getBusySlots };
+  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus, respondToBooking: respondToBooking, getBusySlots: getBusySlots };
 })();

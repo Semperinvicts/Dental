@@ -552,3 +552,10 @@ input, select, textarea { transition: border-color .15s ease; }
 
 @media (max-width: 899px) { .track-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 579px) { .status-card { box-shadow: 5px 5px 0 var(--gold); } .st-steps li { font-size: .8rem; } }
+/* Patient answers an approved or suggested time */
+.st-answer { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.25rem; }
+.st-answer .btn { min-height: 46px; white-space: normal; text-align: center; }
+.st-answer-err { flex-basis: 100%; margin: 0; }
+.st-answer-err:empty { display: none; }
+.st-notice { margin: 1rem 0 0; padding: .6rem .85rem; border-left: 4px solid var(--ok); border-radius: var(--r); background: var(--bg); color: var(--ok); font-weight: 600; }
+@media (max-width: 579px) { .st-answer .btn { flex: 1 1 100%; } }

@@ -1,8 +1,5 @@
 (function () {
   "use strict";
-
-  
-
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -757,7 +754,7 @@
   var STATUS_INFO = {
     pending: { label: "Waiting for approval", steps: ["Sent", "Dentist reviews", "Confirmed"], state: ["done", "current", "todo"] },
     confirmed: { label: "Confirmed", steps: ["Sent", "Reviewed", "Confirmed"], state: ["done", "done", "done"] },
-    reschedule_suggested: { label: "Another time suggested", steps: ["Sent", "Reviewed", "New time suggested"], state: ["done", "done", "current"] },
+    reschedule_suggested: { label: "Another time suggested", steps: ["Sent", "New time suggested", "You confirm"], state: ["done", "done", "current"] },
     rejected: { label: "Not approved", steps: ["Sent", "Reviewed", "Not approved"], state: ["done", "done", "stop"] },
     cancelled: { label: "Cancelled", steps: ["Sent", "Reviewed", "Cancelled"], state: ["done", "done", "stop"] },
     completed: { label: "Visit completed", steps: ["Sent", "Confirmed", "Visit completed"], state: ["done", "done", "done"] }
@@ -774,19 +771,55 @@
     var a = document.createElement("a"); a.href = "tel:" + CALL_TEL; a.textContent = CALL_TEXT;
     p.appendChild(a); p.appendChild(document.createTextNode("."));
   }
+  var statusNotice = "";
+  var ANSWER_ERR = "We could not send your answer. Please try again, or call the clinic.";
+  function answerButtons(parent, row) {
+    var box = addEl(parent, "div", "st-answer");
+    var yes = addEl(box, "button", "btn", "Accept this time"); yes.type = "button";
+    var no = addEl(box, "button", "btn ghost", "Decline this time"); no.type = "button";
+    var err = addEl(box, "p", "form-err st-answer-err"); err.setAttribute("role", "alert");
+    var noLabel = no.textContent, armTimer = 0;
+    function busyNow(on, text) {
+      yes.disabled = on; no.disabled = on;
+      yes.classList.toggle("is-busy", on && text === "yes");
+    }
+    function send(accept) {
+      clearTimeout(armTimer); err.textContent = "";
+      if (!window.ClinicAPI || !window.ClinicAPI.respondToBooking) { err.textContent = ANSWER_ERR; return; }
+      if (navigator.onLine === false) { err.textContent = "You look offline. Reconnect and try again."; return; }
+      busyNow(true, accept ? "yes" : "no");
+      window.ClinicAPI.respondToBooking(row.tracking_code, accept).then(function () {
+        statusNotice = accept ? "Thank you. Your appointment is now confirmed." : "Done. We have told the clinic you cannot make it. You can send a new request any time.";
+        lookup(row.tracking_code, true);
+      }).catch(function (e) {
+        busyNow(false);
+        no.textContent = noLabel; no.removeAttribute("data-armed");
+        err.textContent = (e && e.userMessage) || ANSWER_ERR;
+      });
+    }
+    yes.addEventListener("click", function () { send(true); });
+    no.addEventListener("click", function () {
+      if (no.getAttribute("data-armed")) { send(false); return; }
+      no.setAttribute("data-armed", "1"); no.textContent = "Tap again to cancel";
+      armTimer = setTimeout(function () { no.removeAttribute("data-armed"); no.textContent = noLabel; }, 4000);
+    });
+  }
   function renderStatus(row) {
     var info = STATUS_INFO[row.status] || { label: row.status, steps: [], state: [] };
+    if (row.follow_up && row.status === "reschedule_suggested") info = { label: "Follow-up visit suggested", steps: ["Visit done", "Follow-up suggested", "You confirm"], state: ["done", "done", "current"] };
+    var visitName = row.follow_up ? "Follow-up: " + row.visit : row.visit;
     trackOut.innerHTML = "";
     trackOut.className = "status-card st-" + row.status;
     var h = addEl(trackOut, "h3", "", "Request " + row.tracking_code);
     h.id = "track-result-h";
     addEl(trackOut, "p", "st-pill", info.label);
+    if (statusNotice) { addEl(trackOut, "p", "st-notice", statusNotice); statusNotice = ""; }
 
     var msg = addEl(trackOut, "p", "st-msg");
     var asked = whenText(row.requested_start);
     if (row.status === "pending") msg.textContent = "Dr. Tolentino has not answered yet. Check again later. This page shows his answer as soon as it is in.";
     else if (row.status === "confirmed") msg.textContent = "Your appointment is confirmed for " + whenText(row.confirmed_start || row.requested_start) + ".";
-    else if (row.status === "reschedule_suggested") msg.textContent = "Dr. Tolentino suggested another time: " + whenText(row.suggested_start) + ".";
+    else if (row.status === "reschedule_suggested") msg.textContent = (row.follow_up ? "Dr. Tolentino suggests a follow-up visit: " : "Dr. Tolentino suggested another time: ") + whenText(row.suggested_start) + ". It is not final until you accept it below.";
     else if (row.status === "rejected") msg.textContent = "Dr. Tolentino could not approve this request.";
     else if (row.status === "cancelled") msg.textContent = "This request was cancelled.";
     else if (row.status === "completed") msg.textContent = "This visit is done. Thank you for coming.";
@@ -802,8 +835,9 @@
 
     var dl = addEl(trackOut, "dl", "st-facts");
     function fact(k, v) { if (!v) return; var d = addEl(dl, "div"); addEl(d, "dt", "", k); addEl(d, "dd", "", v); }
-    fact("Visit", row.visit);
-    fact("You asked for", asked);
+    fact("Visit", visitName);
+    if (!row.follow_up) fact("You asked for", asked);
+    if (row.status === "reschedule_suggested" && row.respond_by) fact("Please answer by", whenText(row.respond_by));
     if (row.status === "confirmed" && row.confirmed_start) fact("Confirmed time", whenText(row.confirmed_start));
     if (row.status === "reschedule_suggested" && row.suggested_start) fact("Suggested time", whenText(row.suggested_start));
 
@@ -812,7 +846,10 @@
       addEl(note, "strong", "", "Message from the dentist");
       addEl(note, "p", "", row.decision_note);
     }
-    if (row.status === "reschedule_suggested") callLine(trackOut, "To accept this time or choose another, call us on");
+    if (row.status === "reschedule_suggested") {
+      answerButtons(trackOut, row);
+      callLine(trackOut, "Want a different time? Call us on");
+    }
     if (row.status === "rejected") callLine(trackOut, "To find another time, call us on");
     if (row.status === "pending") callLine(trackOut, "Need to change something? Call us on");
 
@@ -825,6 +862,7 @@
     trackOut.hidden = false;
   }
   function trackFail(msg) {
+    statusNotice = "";
     trackOut.hidden = true;
     trackErr.textContent = msg;
     trackInput.setAttribute("aria-invalid", "true");
@@ -841,7 +879,7 @@
     window.ClinicAPI.getBookingStatus(code).then(function (row) {
       if (!row) { trackFail("We could not find that code. Check each character, or call us on " + CALL_TEXT + "."); return; }
       renderStatus(row);
-      rememberCode(row.tracking_code, { when: row.requested_start, visit: row.visit });
+      rememberCode(row.tracking_code, { when: row.follow_up ? row.suggested_start || row.requested_start : row.requested_start, visit: row.follow_up ? "Follow-up: " + row.visit : row.visit });
       if (focusResult) trackOut.focus({ preventScroll: true });
     }).catch(function () {
       trackFail("We could not check your request right now. Please try again, or call us on " + CALL_TEXT + ".");
