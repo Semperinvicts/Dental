@@ -14,8 +14,8 @@
     for (var m = fromMin; m < toMin; m += 30) out.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2));
     return out;
   }
-  var WEEK_SLOTS = halfHours(480, 1020);
-  var SAT_SLOTS = halfHours(540, 780);
+  var WEEK_SLOTS = halfHours(540, 1080);
+  var SAT_SLOTS = halfHours(540, 1080);
 
   
   var BOOKING_MIN = 40, BOOKING_DAYS = 60;
