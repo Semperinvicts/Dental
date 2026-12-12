@@ -268,7 +268,10 @@
 
   var FIELDS = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "notes", "consent"];
   var NOTES_MAX = 1000;
-  var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var EMAIL_OK = /^[A-Za-z0-9](?:[A-Za-z0-9._%+-]{0,62}[A-Za-z0-9])?@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+  var EMAIL_HINT = "We email a confirmation link here.";
+  function emailValid(v) { return v.length <= 254 && v.indexOf("..") < 0 && EMAIL_OK.test(v); }
+  var PHONE_CHARS = /^\+?[0-9 ()\-]+$/;
   var DATE_HINT = "Monday to Saturday. For Sundays and holidays, please call us.";
   var CALL_TEL = "+639285069896", CALL_TEXT = "+63 928 506 9896";
 
@@ -343,13 +346,15 @@
   function hoursFor(dateStr) { var w = windows(fromYmd(dateStr).getUTCDay())[0]; return w ? fmtMin(w[0]) + " to " + fmtMin(w[1]) : ""; }
   function emailSuggestion() {
     var v = emailEl.value.trim(), at = v.lastIndexOf("@");
-    if (at < 1 || !EMAIL_OK.test(v)) return "";
+    if (at < 1 || !emailValid(v)) return "";
     var fix = DOMAIN_FIX[v.slice(at + 1).toLowerCase()];
     return fix ? v.slice(0, at + 1) + fix : "";
   }
 
   function normalizePhone(raw) {
-    var d = String(raw).replace(/\D/g, "");
+    var r = String(raw).trim();
+    if (!PHONE_CHARS.test(r)) return null;
+    var d = r.replace(/\D/g, "");
     if (/^63\d{10}$/.test(d)) return "+" + d;
     if (/^0\d{10}$/.test(d)) return "+63" + d.slice(1);
     if (/^9\d{9}$/.test(d)) return "+63" + d;
@@ -390,11 +395,13 @@
         return v && !NAME_OK.test(v) ? "Use letters only, or leave this blank." : "";
       case "phone":
         if (normalizePhone(phoneEl.value)) return "";
-        return phoneEl.value.replace(/\D/g, "") ? "That does not look like a Philippine mobile number. Try 0917 123 4567." : "Enter your mobile number, like 0917 123 4567.";
+        if (!phoneEl.value.trim()) return "Enter your mobile number, like 0917 123 4567.";
+        if (!PHONE_CHARS.test(phoneEl.value.trim())) return "Use numbers only. Spaces and dashes are fine, other symbols are not.";
+        return "That does not look like a Philippine mobile number. Try 0917 123 4567.";
       case "email":
         v = emailEl.value.trim();
         if (!v) return "Enter your email address. We send a link there to confirm your request.";
-        return !EMAIL_OK.test(v) ? "Check the email address. It should look like name@example.com." : "";
+        return !emailValid(v) ? "Check the email address. Use letters, numbers and . _ - + only, like name@example.com." : "";
       case "reason":
         return reasonEl.value ? "" : "Choose a reason for your visit.";
       case "date":
@@ -425,6 +432,7 @@
       p = $("email-hint");
       p.textContent = "";
       fix = emailSuggestion();
+      if (!fix) p.textContent = EMAIL_HINT;
       if (fix) {
         p.appendChild(document.createTextNode("Did you mean "));
         var strong = document.createElement("strong"); strong.textContent = fix;
@@ -472,7 +480,7 @@
     typed = {};
     FIELDS.forEach(function (k) { setError(k, ""); setValid(k, false); });
     $("phone-hint").textContent = ""; $("phone-hint").classList.remove("ok");
-    $("email-hint").textContent = "";
+    $("email-hint").textContent = EMAIL_HINT;
     help("date");
     updateCount();
     $("form-err").textContent = "";
@@ -505,6 +513,14 @@
   });
   [dateEl, timeEl, reasonEl].forEach(function (el) { el.addEventListener("change", hidePrefill); });
 
+  phoneEl.addEventListener("input", function () {
+    var v = phoneEl.value.replace(/[^0-9+\-() ]/g, "").replace(/(?!^)\+/g, "");
+    if (v !== phoneEl.value) phoneEl.value = v;
+  });
+  emailEl.addEventListener("input", function () {
+    var v = emailEl.value.replace(/\s/g, "");
+    if (v !== emailEl.value) emailEl.value = v;
+  });
   FIELDS.forEach(function (k) {
     var el = $(k);
     var isChoice = el.tagName === "SELECT" || el.type === "checkbox" || el.type === "date";
