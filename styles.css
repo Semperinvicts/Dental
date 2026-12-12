@@ -559,3 +559,15 @@ input, select, textarea { transition: border-color .15s ease; }
 .st-answer-err:empty { display: none; }
 .st-notice { margin: 1rem 0 0; padding: .6rem .85rem; border-left: 4px solid var(--ok); border-radius: var(--r); background: var(--bg); color: var(--ok); font-weight: 600; }
 @media (max-width: 579px) { .st-answer .btn { flex: 1 1 100%; } }
+
+/* Email verification pop-up */
+.modal { position: fixed; inset: 0; z-index: 110; display: grid; place-items: center; padding: 16px; background: rgba(18, 8, 46, .72); }
+.modal[hidden] { display: none; }
+.modal-card { width: min(440px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 1.4rem 1.3rem 1.2rem; border-radius: 18px; background: var(--card); color: var(--fg); box-shadow: 6px 6px 0 var(--gold); }
+.modal-card:focus { outline: none; }
+.modal-card h3 { font-size: 1.45rem; line-height: 1.25; }
+.modal-card p { margin-top: .7rem; color: var(--muted); line-height: 1.5; }
+.modal-card .vm-code { font-weight: 700; color: var(--fg); letter-spacing: .02em; }
+.modal-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
+@media (max-width: 480px) { .modal-actions .btn { width: 100%; } }
+@media (prefers-reduced-motion: no-preference) { .modal:not([hidden]) .modal-card { animation: rise-in .3s var(--ease) both; } }

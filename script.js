@@ -1,14 +1,12 @@
 (function () {
   "use strict";
 
-  
-
   var TZ = "Asia/Manila";
   var DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var DAY_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  
+
   function halfHours(fromMin, toMin) {
     var out = [];
     for (var m = fromMin; m < toMin; m += 30) out.push(("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + (m % 60)).slice(-2));
@@ -17,7 +15,6 @@
   var WEEK_SLOTS = halfHours(540, 1080);
   var SAT_SLOTS = halfHours(540, 1080);
 
-  
   var BOOKING_MIN = 40, BOOKING_DAYS = 60;
   var busy = [];
   function isTaken(dateStr, t) {
@@ -42,12 +39,10 @@
   var EXTRA_REASONS = ["Tooth pain or emergency", "Not sure, I need advice", "Something else"];
 
   
-  
   var reduceQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   function $(id) { return document.getElementById(id); }
   function pad(n) { return String(n).padStart(2, "0"); }
 
-  
   function manilaNow() {
     var parts = new Intl.DateTimeFormat("en-US", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
     var o = {};
@@ -85,7 +80,6 @@
     return out;
   }
 
-  
   var days = openDays(6);
   var activeDay = days[0];
   var chosen = null;
@@ -105,7 +99,7 @@
         activeDay = ds;
         renderDays();
         renderTimes(true);
-        
+
         var cur = daysEl.querySelector('[aria-pressed="true"]');
         if (cur) cur.focus({ preventScroll: true });
         announcePick("Showing times for " + longDate(ds) + ".");
@@ -176,7 +170,6 @@
     goToForm(true);
   });
 
-  
   var tabsEl = $("tabs"), detailEl = $("detail");
   var activeSvc = 0;
 
@@ -240,14 +233,13 @@
     });
   }
 
-  
   function paintTabs() {
     Array.prototype.forEach.call(tabsEl.children, function (b, i) {
       b.setAttribute("aria-selected", i === activeSvc ? "true" : "false");
       b.tabIndex = i === activeSvc ? 0 : -1;
     });
   }
-  
+
   function updateTabFade() {
     var max = tabsEl.scrollWidth - tabsEl.clientWidth;
     var on = max > 2 && getComputedStyle(tabsEl).flexDirection === "row";
@@ -272,22 +264,19 @@
     keepTabInView(i);
   }
 
-  
   var form = $("form"), lastEl = $("last_name"), firstEl = $("first_name"), middleEl = $("middle_name"), phoneEl = $("phone"), emailEl = $("email"), reasonEl = $("reason"), dateEl = $("date"), timeEl = $("time"), notesEl = $("notes"), consentEl = $("consent");
 
-  
   var FIELDS = ["last_name", "first_name", "middle_name", "phone", "email", "reason", "date", "time", "notes", "consent"];
   var NOTES_MAX = 1000;
   var EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  var DATE_HINT = "Monday to Saturday. Closed on Sundays.";
+  var DATE_HINT = "Monday to Saturday. For Sundays and holidays, please call us.";
   var CALL_TEL = "+639285069896", CALL_TEXT = "+63 928 506 9896";
-  
+
   var SERVER_FIELD = { consent_required: "consent", invalid_first_name: "first_name", invalid_last_name: "last_name", invalid_middle_name: "middle_name", invalid_phone: "phone", invalid_email: "email", invalid_reason: "reason", invalid_appointment_type: "reason", notes_too_long: "notes", invalid_time: "time", date_too_soon: "date" };
   var DOMAIN_FIX = { "gmial.com": "gmail.com", "gmai.com": "gmail.com", "gamil.com": "gmail.com", "gmail.con": "gmail.com", "gmail.cmo": "gmail.com", "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com", "yahoo.con": "yahoo.com", "hotmial.com": "hotmail.com", "hotmail.con": "hotmail.com", "outlok.com": "outlook.com", "outlook.con": "outlook.com" };
   var typed = {};          
   var lastCountStep = -1;
 
-  
   var SERVICE_TO_TYPE = {
     "Check-up and cleaning": "Routine Checkup / Oral Exam", "Fillings": "Dental Filling", "Tooth extraction": "Tooth Extraction",
     "Root canal": "Root Canal Therapy", "Braces and aligners": "Orthodontic Evaluation / Adjustment", "Invisalign clear aligners": "Orthodontic Evaluation / Adjustment", "Teeth whitening": "Teeth Whitening",
@@ -345,7 +334,7 @@
     var input = $(key);
     if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
   }
-  
+
   function setValid(key, on) {
     var el = $(key), field = el && el.closest ? el.closest(".field") : null;
     if (field) field.classList.toggle("is-valid", !!on);
@@ -366,10 +355,10 @@
     if (/^9\d{9}$/.test(d)) return "+63" + d;
     return null;
   }
-  
+
   
   function cleanName(s) { return String(s).replace(/\s+/g, " ").trim(); }
-  
+
   var NAME_OK = /^[\p{L}\p{M}][\p{L}\p{M}\s.'\u2019-]*$/u;
   function displayName(p) { return [p.first_name, p.middle_name, p.last_name].filter(Boolean).join(" "); }
   function collectBooking() {
@@ -386,7 +375,7 @@
       consent_given: consentEl.checked
     };
   }
-  
+
   function fieldErr(k) {
     var v;
     switch (k) {
@@ -404,14 +393,15 @@
         return phoneEl.value.replace(/\D/g, "") ? "That does not look like a Philippine mobile number. Try 0917 123 4567." : "Enter your mobile number, like 0917 123 4567.";
       case "email":
         v = emailEl.value.trim();
-        return v && !EMAIL_OK.test(v) ? "Check the email address. It should look like name@example.com." : "";
+        if (!v) return "Enter your email address. We send a link there to confirm your request.";
+        return !EMAIL_OK.test(v) ? "Check the email address. It should look like name@example.com." : "";
       case "reason":
         return reasonEl.value ? "" : "Choose a reason for your visit.";
       case "date":
         if (!dateEl.value) return "Choose a date.";
         if (dateEl.value < tomorrow) return "Choose a date from tomorrow onward.";
         if (dateEl.value > dateEl.max) return "Choose a date within the next " + BOOKING_DAYS + " days.";
-        if (fromYmd(dateEl.value).getUTCDay() === 0) return "The clinic is closed on Sundays. Choose Monday to Saturday.";
+        if (fromYmd(dateEl.value).getUTCDay() === 0) return "Online requests are for Monday to Saturday. For Sundays and holidays, please call us to arrange an appointment.";
         return "";
       case "time":
         if (!timeEl.value) return "Choose a time.";
@@ -424,7 +414,6 @@
   }
   function isEmpty(k) { var el = $(k); return k === "consent" ? !el.checked : !String(el.value).trim(); }
 
-  
   function help(k) {
     var p, n, fix;
     if (k === "phone") {
@@ -452,7 +441,7 @@
       p.classList.toggle("ok", !!ok);
     }
   }
-  
+
   function check(k) {
     var msg = fieldErr(k);
     setError(k, msg);
@@ -464,7 +453,7 @@
     var n = notesEl.value.length, left = NOTES_MAX - n;
     $("notes-count").textContent = n + " / " + NOTES_MAX;
     $("notes-count").classList.toggle("warn", left <= 100);
-    
+
     var step = left <= 0 ? 0 : left <= 20 ? 20 : left <= 50 ? 50 : left <= 100 ? 100 : -1;
     if (step !== lastCountStep) {
       lastCountStep = step;
@@ -497,7 +486,7 @@
     window.ClinicAPI.listAppointmentTypes().then(function (types) { if (types.length) { typesLoaded = types; buildReasons(types); } });
   }
   buildTimeOptions("");
-  
+
   if (window.ClinicAPI && window.ClinicAPI.isConfigured() && window.ClinicAPI.getBusySlots) {
     window.ClinicAPI.getBusySlots(tomorrow, ymd(addDays(today, BOOKING_DAYS))).then(function (rows) {
       if (!rows.length) return;
@@ -508,7 +497,7 @@
     });
   }
   updateCount();
-  
+
   dateEl.addEventListener("change", function () {
     buildTimeOptions(dateEl.value);
     setError("time", "");
@@ -553,7 +542,7 @@
       $("form-status").textContent = on ? "Sending your request." : "";
     }
     function finish(sent, result) { busy(false); showDone(payload, sent, result); }
-    
+
     function showSendError(msg, callUs) {
       formErr.textContent = msg;
       if (callUs) {
@@ -564,7 +553,6 @@
       }
     }
 
-    
     if (!window.ClinicAPI || !window.ClinicAPI.isConfigured()) { finish(false); return; }
     if (navigator.onLine === false) { showSendError("You look offline. Reconnect and try again. Your details are still here.", true); return; }
 
@@ -588,11 +576,9 @@
       });
   });
 
-  
   var STORE_KEY = "siRequests";
   var lastCode = null, lastDone = null, codeSaved = false;
 
-  
   function trackLink(code) { return location.href.split(/[?#]/)[0] + "?track=" + encodeURIComponent(code) + "#track"; }
   function whenText(iso) {
     var m = manilaParts(iso);
@@ -606,7 +592,6 @@
     return { ymd: o.year + "-" + o.month + "-" + o.day, hm: o.hour + ":" + o.minute };
   }
 
-  
   function readSaved() {
     try { var v = JSON.parse(localStorage.getItem(STORE_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
   }
@@ -620,7 +605,6 @@
   }
   function forgetCode(code) { writeSaved(readSaved().filter(function (x) { return x.code !== code; })); renderSaved(); }
 
-  
   function copyText(text) {
     function fallback() {
       return new Promise(function (resolve, reject) {
@@ -644,7 +628,7 @@
     var again = $("again");
     if (again.getAttribute("data-warned")) { again.removeAttribute("data-warned"); again.textContent = "Make another request"; }
   }
-  
+
   function flash(btn, text) {
     var old = btn.getAttribute("data-label") || btn.textContent;
     btn.setAttribute("data-label", old);
@@ -712,9 +696,19 @@
       rememberCode(code, { when: p.requested_start, visit: p.reason });
     }
     var again = $("again"); again.removeAttribute("data-warned"); again.textContent = "Make another request";
-    $("done-what").textContent = code
+    var needsVerify = !!(code && result && result.verify);
+    $("done-h").textContent = needsVerify ? "Verify your email" : "Request received";
+    $("done-resend").hidden = !needsVerify;
+    $("done-what").textContent = needsVerify
+      ? "Your request is saved, but it is NOT sent to Dr. Tolentino yet. Open the link we emailed to " + maskEmail(p.email) + " to send it. The link works for 24 hours. Look in your spam folder too."
+      : code
       ? "Dr. Tolentino reviews every request. Use your code to see if it is confirmed, or if he suggests another time."
       : "Dr. Tolentino reviews every request.";
+    if (needsVerify) openModal({
+      title: "Check your email",
+      body: "We sent a link to " + maskEmail(p.email) + ". Open it to confirm your email. Your request goes to Dr. Tolentino only after you do. The link works for 24 hours.",
+      code: code, primaryLabel: "OK, I will check my email", resend: true
+    });
     $("done-preview").hidden = sent;
     hidePrefill();
     form.hidden = true;
@@ -723,7 +717,7 @@
   }
   $("again").addEventListener("click", function () {
     var b = this;
-    
+
     if (lastCode && !codeSaved && !b.getAttribute("data-warned")) {
       b.setAttribute("data-warned", "1"); b.textContent = "Continue without saving";
       var st = $("code-state");
@@ -741,9 +735,8 @@
   });
   $("code-track").addEventListener("click", function () { if (lastCode) { $("track-code").value = lastCode; lookup(lastCode, true); } });
 
-  
   var trackForm = $("track-form"), trackInput = $("track-code"), trackBtn = $("track-btn"), trackErr = $("track-err"), trackOut = $("track-result");
-  
+
   function formatCode(raw) {
     var c = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
     return c.length > 4 ? c.slice(0, 4) + "-" + c.slice(4) : c;
@@ -811,6 +804,8 @@
   function renderStatus(row) {
     var info = STATUS_INFO[row.status] || { label: row.status, steps: [], state: [] };
     if (row.follow_up && row.status === "reschedule_suggested") info = { label: "Follow-up visit suggested", steps: ["Visit done", "Follow-up suggested", "You confirm"], state: ["done", "done", "current"] };
+    var unverified = row.status === "pending" && row.verified === false;
+    if (unverified) info = { label: "Verify your email", steps: ["Sent", "Verify your email", "Dentist reviews"], state: ["done", "current", "todo"] };
     var visitName = row.follow_up ? "Follow-up: " + row.visit : row.visit;
     trackOut.innerHTML = "";
     trackOut.className = "status-card st-" + row.status;
@@ -821,7 +816,8 @@
 
     var msg = addEl(trackOut, "p", "st-msg");
     var asked = whenText(row.requested_start);
-    if (row.status === "pending") msg.textContent = "Dr. Tolentino has not answered yet. Check again later. This page shows his answer as soon as it is in.";
+    if (unverified) msg.textContent = "Your request is saved, but it is not sent to Dr. Tolentino yet. Open the link in the email we sent you to send it. Look in your spam folder too. The link works for 24 hours.";
+    else if (row.status === "pending") msg.textContent = "Dr. Tolentino has not answered yet. Check again later. This page shows his answer as soon as it is in.";
     else if (row.status === "confirmed") msg.textContent = "Your appointment is confirmed for " + whenText(row.confirmed_start || row.requested_start) + ".";
     else if (row.status === "reschedule_suggested") msg.textContent = (row.follow_up ? "Dr. Tolentino suggests a follow-up visit: " : "Dr. Tolentino suggested another time: ") + whenText(row.suggested_start) + ". It is not final until you accept it below.";
     else if (row.status === "rejected") msg.textContent = "Dr. Tolentino could not approve this request.";
@@ -855,6 +851,7 @@
       callLine(trackOut, "Want a different time? Call us on");
     }
     if (row.status === "rejected") callLine(trackOut, "To find another time, call us on");
+    if (unverified) resendBox(trackOut, row.tracking_code);
     if (row.status === "pending") callLine(trackOut, "Need to change something? Call us on");
 
     var acts = addEl(trackOut, "div", "st-actions");
@@ -892,7 +889,6 @@
     });
   }
 
-  
   function renderSaved() {
     var list = readSaved(), box = $("saved"), ul = $("saved-list");
     ul.innerHTML = "";
@@ -911,7 +907,6 @@
   }
   renderSaved();
 
-  
   (function () {
     var m = /[?&]track=([^&#]+)/.exec(location.search);
     if (!m) return;
@@ -921,11 +916,109 @@
     setTimeout(function () { lookup(code, false); }, 0);
   })();
 
-  
+  function maskEmail(e) {
+    var s = String(e || ""), at = s.lastIndexOf("@");
+    if (at < 1) return "your email";
+    return s.charAt(0) + "***" + s.slice(at);
+  }
+
+  var vmEl = $("verify-modal"), vmLastFocus = null;
+  function vmFocusables() { return Array.prototype.filter.call(vmEl.querySelectorAll("button"), function (b) { return !b.hidden && !b.disabled; }); }
+  function closeModal() {
+    vmEl.hidden = true;
+    document.removeEventListener("keydown", vmKey, true);
+    if (vmLastFocus && vmLastFocus.focus) vmLastFocus.focus();
+  }
+  function vmKey(e) {
+    if (e.key === "Escape") { e.preventDefault(); closeModal(); return; }
+    if (e.key !== "Tab") return;
+    var f = vmFocusables(); if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || document.activeElement === vmEl.firstElementChild)) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
+  function openModal(o) {
+    vmLastFocus = document.activeElement;
+    $("vm-h").textContent = o.title;
+    $("vm-body").textContent = o.body;
+    var c = $("vm-code");
+    c.hidden = !o.code;
+    c.textContent = o.code ? "Your tracking code: " + o.code : "";
+    $("vm-err").textContent = ""; $("vm-ok").hidden = true; $("vm-ok").textContent = "";
+    var p = $("vm-primary"); p.textContent = o.primaryLabel || "OK";
+    p.onclick = function () { closeModal(); if (o.onPrimary) o.onPrimary(); };
+    var r = $("vm-resend"); r.hidden = !o.resend; r.disabled = false;
+    r.onclick = function () { resendEmail(o.code, r, $("vm-ok"), $("vm-err")); };
+    vmEl.hidden = false;
+    document.addEventListener("keydown", vmKey, true);
+    vmEl.firstElementChild.focus();
+  }
+  $("verify-modal").addEventListener("mousedown", function (e) { if (e.target === vmEl) closeModal(); });
+
+  var RESEND_ERR = "We could not send the email. Please try again, or call the clinic.";
+  function resendEmail(code, btn, okEl, errEl) {
+    errEl.textContent = ""; okEl.hidden = true;
+    if (!code || !window.ClinicAPI || !window.ClinicAPI.resendVerification) { errEl.textContent = RESEND_ERR; return; }
+    if (navigator.onLine === false) { errEl.textContent = "You look offline. Reconnect and try again."; return; }
+    btn.disabled = true;
+    window.ClinicAPI.resendVerification(code).then(function () {
+      okEl.textContent = "Sent. Please check your inbox and spam folder."; okEl.hidden = false;
+      setTimeout(function () { btn.disabled = false; }, 60000);
+    }).catch(function (e) {
+      errEl.textContent = (e && e.userMessage) || RESEND_ERR;
+      var key = e && e.body && e.body.message;
+      btn.disabled = key === "too_many_resends" || key === "already_verified";
+      if (key === "wait") setTimeout(function () { btn.disabled = false; }, 30000);
+    });
+  }
+  $("done-resend").addEventListener("click", function () {
+    var b = this, st = $("done-resend-msg");
+    if (!st) { st = document.createElement("p"); st.id = "done-resend-msg"; st.className = "code-state"; st.setAttribute("role", "status"); $("done-what").insertAdjacentElement("afterend", st); }
+    var okProxy = { set hidden(v) { if (v) st.textContent = ""; }, set textContent(v) { st.textContent = v; } };
+    var errProxy = { set textContent(v) { st.textContent = v; } };
+    resendEmail(lastCode, b, okProxy, errProxy);
+  });
+  function resendBox(parent, code) {
+    var box = addEl(parent, "div", "st-answer");
+    var b = addEl(box, "button", "btn ghost", "Send the email again"); b.type = "button";
+    var ok = addEl(box, "p", "st-notice"); ok.hidden = true; ok.setAttribute("role", "status");
+    var er = addEl(box, "p", "form-err st-answer-err"); er.setAttribute("role", "alert");
+    b.addEventListener("click", function () { resendEmail(code, b, ok, er); });
+  }
+
+  (function () {
+    var m = /[?&]verify=([0-9a-fA-F]{32})(?:[&#]|$)/.exec(location.search);
+    if (!m) return;
+    var clean = location.href.split(/[?#]/)[0] + "#track";
+    try { history.replaceState(null, "", clean); } catch (e) { }
+    var VERIFY_ERR = "We could not check your link right now. Please try again in a moment, or call the clinic on " + CALL_TEXT + ".";
+    if (!window.ClinicAPI || !window.ClinicAPI.verifyBooking) return;
+    window.ClinicAPI.verifyBooking(m[1]).then(function (r) {
+      var code = r && r.code;
+      openModal({
+        title: r && r.already ? "Already verified" : "Email verified",
+        body: r && r.already ? "This request was already verified, so Dr. Tolentino has it. You can check where it stands any time."
+                              : "Thank you. Your request has been sent to Dr. Tolentino. Use your tracking code to see his answer.",
+        code: code, primaryLabel: "Check my request",
+        onPrimary: function () { if (code) { trackInput.value = code; lookup(code, true); location.hash = "track"; } }
+      });
+      if (code) { trackInput.value = code; lookup(code, false); }
+    }).catch(function (e) {
+      var key = e && e.body && e.body.message;
+      openModal({
+        title: "This link did not work",
+        body: key === "expired" ? "This link has expired. Links work for 24 hours. Please send a new request, or call the clinic on " + CALL_TEXT + "."
+            : key === "not_found" ? "We could not find that request. Please open the full link from the email, or call the clinic on " + CALL_TEXT + "."
+            : VERIFY_ERR,
+        primaryLabel: "OK"
+      });
+    });
+  })();
+
   function windows(dow) {
     if (dow === 0) return [];
-    if (dow === 6) return [[540, 780]];   
-    return [[480, 1020]];                 
+    if (dow === 6) return [[540, 1080]];   
+    return [[540, 1080]];                 
   }
   function statusText() {
     var n = manilaNow();
@@ -948,14 +1041,12 @@
     return "See the hours below.";
   }
 
-  
   (function () {
     var slides = Array.prototype.slice.call(document.querySelectorAll("#stage .slide"));
     if (!slides.length) return;
     var dotsEl = $("dots"), live = $("showLive"), stage = $("stage");
     var current = 0, startX = null, startY = null, leaveTimer = null;
 
-    
     slides.forEach(function (slide) {
       var fig = slide.querySelector(".photo");
       var img = fig.querySelector("img");
@@ -973,7 +1064,6 @@
       dotsEl.appendChild(b);
     });
 
-    
     function go(i, announce, dir) {
       var previous = current;
       current = (i + slides.length) % slides.length;
@@ -1000,7 +1090,6 @@
       else if (e.key === "ArrowRight") { e.preventDefault(); go(current + 1, true, "next"); }
     });
 
-    
     stage.addEventListener("pointerdown", function (e) { startX = e.clientX; startY = e.clientY; });
     stage.addEventListener("pointerup", function (e) {
       if (startX === null) return;
@@ -1013,7 +1102,6 @@
     go(0, false);
   })();
 
-  
   (function () {
     var blocks = document.querySelectorAll(".reveal");
     if (!("IntersectionObserver" in window)) {
@@ -1031,7 +1119,6 @@
     Array.prototype.forEach.call(blocks, function (el) { io.observe(el); });
   })();
 
-  
   (function () {
     var bar = $("bar"), book = $("book");
     if (!bar || !book || !("IntersectionObserver" in window)) return;
@@ -1040,7 +1127,6 @@
     }, { threshold: 0.05 }).observe(book);
   })();
 
-  
   (function () {
     var root = document.documentElement;
     var buttons = document.querySelectorAll(".theme-toggle");
@@ -1050,7 +1136,7 @@
     function apply(theme) {
       root.setAttribute("data-theme", theme);
       if (meta) meta.setAttribute("content", theme === "dark" ? "#141020" : "#FFFFFF");
-      
+
       Array.prototype.forEach.call(buttons, function (b) { b.setAttribute("aria-label", theme === "dark" ? "Switch to light mode" : "Switch to dark mode"); });
     }
     Array.prototype.forEach.call(buttons, function (b) {
@@ -1067,10 +1153,9 @@
     apply(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
   })();
 
-  
   (function () {
     var STEPS = [
-      { target: "days", title: "Pick a day", body: "These are the next days we are open. The clinic is closed on Sundays." },
+      { target: "days", title: "Pick a day", body: "These are the next days we are open. Sundays and holidays are by appointment, so please call us." },
       { target: "times", title: "Pick a time", body: "Choose the time that suits you. The dentist confirms it afterwards." },
       { target: "pickBook", title: "Go to the form", body: "This button lights up once you pick a time. It takes you to a short form with your day and time already filled in." }
     ];
@@ -1116,7 +1201,6 @@
       document.body.appendChild(root);
     }
 
-    
     function place() {
       if (!root) return;
       var el = $(STEPS[idx].target);
@@ -1139,7 +1223,7 @@
     function show(i) {
       idx = Math.max(0, Math.min(STEPS.length - 1, i));
       var step = STEPS[idx], el = $(step.target);
-      
+
       try { el.scrollIntoView({ block: "center", behavior: "instant" }); } catch (e) { el.scrollIntoView(); }
       elStep.textContent = "Step " + (idx + 1) + " of " + STEPS.length;
       elTitle.textContent = step.title;
@@ -1149,7 +1233,7 @@
       card.classList.remove("swap");
       void card.offsetWidth;
       card.classList.add("swap");
-      
+
       var r0 = el.getBoundingClientRect(), pad0 = 8, gap0 = 14, m0 = 12, ch0 = card.offsetHeight, vh0 = window.innerHeight;
       var below0 = vh0 - (r0.bottom + pad0) - m0, above0 = r0.top - pad0 - m0;
       if (below0 < ch0 + gap0 && above0 < ch0 + gap0) {
@@ -1160,7 +1244,6 @@
       btnNext.focus({ preventScroll: true });
     }
 
-    
     function onKey(e) {
       if (e.key === "Escape") { e.preventDefault(); close(); return; }
       if (e.key !== "Tab") return;
@@ -1190,7 +1273,6 @@
       opener = null;
     }
 
-    
     function cancelAuto() {
       clearTimeout(autoTimer);
       ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (t) { document.removeEventListener(t, cancelAuto, true); });
@@ -1202,7 +1284,6 @@
     }
   })();
 
-  
   renderDays();
   renderTimes(true, true);
   updatePickBtn();
@@ -1212,7 +1293,6 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateTabFade);
   $("status").textContent = statusText();
 })();
-
 
 (function() {
   var tile = document.querySelector(".tile");

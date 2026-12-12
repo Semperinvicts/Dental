@@ -23,7 +23,11 @@
     not_found: "We could not find that request. Please check your code.",
     not_waiting: "This request is not waiting for your answer any more. Check it again for the latest.",
     expired: "The time to answer has passed. Please call the clinic and we will sort out a time with you.",
-    slot_taken: "Sorry, that time was just taken by someone else. Please call the clinic to choose another time."
+    slot_taken: "Sorry, that time was just taken by someone else. Please call the clinic to choose another time.",
+    too_many_emails: "We already sent several emails to that address. Please check your inbox and spam folder, or call the clinic.",
+    too_many_resends: "We already sent the email a few times. Please check your spam folder, or call the clinic.",
+    wait: "Please wait a minute before asking for another email.",
+    already_verified: "This request is already verified."
   };
 
   function trimSlash(s) { return String(s).replace(/\/+$/, ""); }
@@ -75,8 +79,6 @@
           var body = null;
           try { body = text ? JSON.parse(text) : null; } catch (e) { body = null; }
           if (!res.ok) {
-            /* PostgREST error shape: { code, message, details, hint }. Log it for the developer. */
-            if (window.console) console.error(name + " failed", res.status, body || text);
             var key = body && typeof body.message === "string" ? body.message : "";
             throw fail("HTTP " + res.status + (key ? " " + key : ""), FRIENDLY[key], { status: res.status, body: body });
           }
@@ -94,7 +96,7 @@
       : rpc(CONFIG.RPC_NAME, toRpcArgs(payload));
     return p.then(function (body) {
       if (typeof body === "string") return { id: body, code: null };
-      return { id: (body && body.id) || null, code: (body && body.code) || null };
+      return { id: (body && body.id) || null, code: (body && body.code) || null, verify: !!(body && body.verify) };
     });
   }
 
@@ -116,6 +118,14 @@
       return body && body.status ? body.status : null;
     });
   }
+  function verifyBooking(token) {
+    if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.reject(fail("ClinicAPI is not configured"));
+    return rpc("verify_booking", { p_token: token });
+  }
+  function resendVerification(code) {
+    if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.reject(fail("ClinicAPI is not configured"));
+    return rpc("resend_verification", { p_code: code });
+  }
   function getBusySlots(fromYmd, toYmd) {
     if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) return Promise.resolve([]);
     return rpc("get_busy_slots", { p_from: fromYmd, p_to: toYmd }).then(function (rows) {
@@ -125,5 +135,5 @@
     }).catch(function () { return []; });
   }
 
-  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus, respondToBooking: respondToBooking, getBusySlots: getBusySlots };
+  window.ClinicAPI = { isConfigured: isConfigured, submitBooking: submitBooking, listAppointmentTypes: listAppointmentTypes, getBookingStatus: getBookingStatus, respondToBooking: respondToBooking, verifyBooking: verifyBooking, resendVerification: resendVerification, getBusySlots: getBusySlots };
 })();

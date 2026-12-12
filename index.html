@@ -55,7 +55,7 @@
 
       <aside class="panel" aria-labelledby="pick-h">
         <h2 id="pick-h">Set an appointment</h2>
-        <p class="sub">We're open Monday to Saturday (Sunday and Holidays - by appointment). </p>
+        <p class="sub">We're open Monday to Saturday (Sunday and Holidays - by calling us)</p>
         <div class="days" id="days" role="group" aria-label="Day"></div>
         <div class="times enter" id="times" role="group" aria-label="Time"></div>
         <p class="slot-note" id="slotNote" hidden>Greyed-out times are already booked.</p>
@@ -205,7 +205,7 @@
             <p class="err" id="phone-err"></p>
           </div>
           <div class="field">
-            <label for="email">Email</label>
+            <label for="email">Email, we send a link to confirm your request</label>
             <input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email-hint email-err">
             <p class="hint" id="email-hint"></p>
             <p class="err" id="email-err"></p>
@@ -218,7 +218,7 @@
           <div class="field">
             <label for="date">Preferred date</label>
             <input id="date" name="date" type="date" aria-describedby="date-hint date-err">
-            <p class="hint" id="date-hint">Monday to Saturday. Closed on Sundays.</p>
+            <p class="hint" id="date-hint">Monday to Saturday. For Sundays and holidays, please call us.</p>
             <p class="err" id="date-err"></p>
           </div>
           <div class="field">
@@ -274,6 +274,7 @@
           <p class="preview" id="done-preview" hidden>This preview is not connected to the clinic&rsquo;s booking system, so nothing was sent.</p>
           <div class="done-actions">
             <a class="btn" id="code-track" href="#track" hidden>Check my request</a>
+            <button class="btn ghost" id="done-resend" type="button" hidden>Send the email again</button>
             <button class="btn ghost" id="again" type="button">Make another request</button>
           </div>
         </div>
@@ -283,6 +284,7 @@
         <h2 style="font-size:1.6rem">What happens next</h2>
         <ol class="steps">
           <li><div><strong>Send your request</strong><span>Share the reason for your visit and when you’d like to come in.</span></div></li>
+          <li><div><strong>Confirm your email</strong><span>We email you a link. Open it so your request is sent to the dentist.</span></div></li>
           <li><div><strong>The dentist reviews it</strong><span>Dr. Tolentino approves it, or suggests another time that works.</span></div></li>
           <li><div><strong>Check your request</strong><span>Use your tracking code to see if it is confirmed, or if the dentist suggests another time.</span></div></li>
         </ol>
@@ -323,9 +325,8 @@
         <h2 id="visit-h">Visit the clinic</h2>
         <p class="status" id="status" aria-live="polite">See the hours below.</p>
         <dl class="hours">
-          <div><dt>Monday to Friday</dt><dd>8:00 AM to 5:00 PM</dd></div>
-          <div><dt>Saturday</dt><dd>9:00 AM to 1:00 PM</dd></div>
-          <div><dt>Sunday</dt><dd>Closed</dd></div>
+          <div><dt>Monday to Saturday</dt><dd>9:00 AM to 6:00 PM</dd></div>
+          <div><dt>Sundays and holidays</dt><dd>By appointment</dd></div>
         </dl>
       </div>
       <div class="contact">
@@ -356,6 +357,19 @@
 </div>
 
 
+<div class="modal" id="verify-modal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="vm-h" tabindex="-1">
+    <h3 id="vm-h">Check your email</h3>
+    <p id="vm-body"></p>
+    <p class="vm-code" id="vm-code" hidden></p>
+    <p class="st-notice" id="vm-ok" role="status" hidden></p>
+    <p class="form-err" id="vm-err" role="alert"></p>
+    <div class="modal-actions">
+      <button class="btn" id="vm-primary" type="button">OK</button>
+      <button class="btn ghost" id="vm-resend" type="button">Send the email again</button>
+    </div>
+  </div>
+</div>
 <script src="booking-api.js"></script>
 <script src="script.js"></script>
 </body>
